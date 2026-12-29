@@ -106,8 +106,8 @@ func TestIconRegistryHasLucideIcons(t *testing.T) {
 // folder tree in the other.
 func TestRecentFilesAndFilesPanelsKeepTheirContents(t *testing.T) {
 	d := newDemo()
-	d.documents.Set([]string{`C:\docs\paper.pdf`})
-	d.openedItems.Set([]openedItem{{path: `C:\docs`, isDir: true}})
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf")})
+	d.openedItems.Set([]openedItem{{path: nativePath("C:/docs"), isDir: true}})
 	recent := ui.NewTester(func() { d.newRecentRows(); d.recentPanel() }, 260, 400)
 	if !recent.HasText(locales.RecentFiles()) {
 		t.Errorf("Recent files panel texts %q, want its title", recent.Texts())
@@ -135,7 +135,7 @@ func TestTabStripNarrowTabsShowTitleText(t *testing.T) {
 	d := newDemo()
 	var tabs []tab
 	for i := 1; i <= 12; i++ {
-		tabs = append(tabs, newTab(uint64(i), `C:\docs\中文文档标题`+strconv.Itoa(i)+`.pdf`))
+		tabs = append(tabs, newTab(uint64(i), nativePath("C:/docs/中文文档标题")+strconv.Itoa(i)+`.pdf`))
 	}
 	d.tabs.Set(tabs)
 	d.active.Set(0)

@@ -57,7 +57,7 @@ func TestTrimViewersKeepsTheDisplayedTab(t *testing.T) {
 func TestUseViewerRebuildsTheDisplayedTabState(t *testing.T) {
 	d := newDemo()
 	v := new(pdf.Viewer)
-	t0 := tab{id: 7, path: `C:\docs\a.pdf`}
+	t0 := tab{id: 7, path: nativePath("C:/docs/a.pdf")}
 	d.viewOrder = []uint64{8, 7}
 	d.useViewer(t0, v)
 	if d.viewer != v || d.shownViewer.Get() != v {
@@ -77,7 +77,7 @@ func TestUseViewerRebuildsTheDisplayedTabState(t *testing.T) {
 func TestShowTabReusesTheCachedViewer(t *testing.T) {
 	d := newDemo()
 	v := new(pdf.Viewer)
-	d.tabs.Set([]tab{{id: 3, path: `C:\docs\a.pdf`}})
+	d.tabs.Set([]tab{{id: 3, path: nativePath("C:/docs/a.pdf")}})
 	d.viewers[3] = v
 	d.showTab(3)
 	if d.viewer != v || d.shownViewer.Get() != v {

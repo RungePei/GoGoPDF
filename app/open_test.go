@@ -70,7 +70,7 @@ func TestLoadStatusSnapshot(t *testing.T) {
 // once, in opening order.
 func TestOpenDocumentListsDocumentsInOpeningOrder(t *testing.T) {
 	d := newDemo()
-	paper, notes := `C:\docs\paper.pdf`, `C:\docs\notes.pdf`
+	paper, notes := nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")
 	for _, path := range []string{paper, notes, paper} {
 		d.openDocument(path)
 	}
@@ -88,23 +88,23 @@ func TestOpenDocumentListsDocumentsInOpeningOrder(t *testing.T) {
 // listed, without disturbing the earlier items or the expansion state.
 func TestOpenDocumentAppendsBelowOpenedItems(t *testing.T) {
 	d := newDemo()
-	first, second := `C:\docs\paper.pdf`, `C:\docs\notes.pdf`
+	first, second := nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")
 	d.openedItems.Set([]openedItem{
-		{path: `C:\docs`, isDir: true},
+		{path: nativePath("C:/docs"), isDir: true},
 		{path: first},
 	})
-	d.folderExpanded.Add(`C:\docs`)
-	d.folderExpanded.Add(`C:\docs\sub`)
+	d.folderExpanded.Add(nativePath("C:/docs"))
+	d.folderExpanded.Add(nativePath("C:/docs/sub"))
 	d.openDocument(second)
 	want := []openedItem{
-		{path: `C:\docs`, isDir: true},
+		{path: nativePath("C:/docs"), isDir: true},
 		{path: first},
 		{path: second},
 	}
 	if got := d.openedItems.Peek(); !slices.Equal(got, want) {
 		t.Errorf("opened items = %+v, want %+v", got, want)
 	}
-	if !d.folderExpanded.Has(`C:\docs`) || !d.folderExpanded.Has(`C:\docs\sub`) {
+	if !d.folderExpanded.Has(nativePath("C:/docs")) || !d.folderExpanded.Has(nativePath("C:/docs/sub")) {
 		t.Errorf("expanded = %v, want the earlier trees' expansion kept", d.folderExpanded.PeekKeys())
 	}
 }
@@ -112,14 +112,14 @@ func TestOpenDocumentAppendsBelowOpenedItems(t *testing.T) {
 // An item appends below the items already listed; the same path keeps its
 // place and is not listed again, whether it is a folder or a PDF.
 func TestAppendOpenedItemKeepsAListedPathInPlace(t *testing.T) {
-	docs := openedItem{path: `C:\docs`, isDir: true}
-	items := appendOpenedItem([]openedItem{docs}, openedItem{path: `C:\docs\paper.pdf`})
-	items = appendOpenedItem(items, openedItem{path: `C:\papers`, isDir: true})
+	docs := openedItem{path: nativePath("C:/docs"), isDir: true}
+	items := appendOpenedItem([]openedItem{docs}, openedItem{path: nativePath("C:/docs/paper.pdf")})
+	items = appendOpenedItem(items, openedItem{path: nativePath("C:/papers"), isDir: true})
 	again := appendOpenedItem(items, docs)
 	if !slices.Equal(again, items) {
 		t.Errorf("items = %+v after opening a listed folder again, want %+v in its original place", again, items)
 	}
-	if len(again) != 3 || again[0] != docs || again[1].path != `C:\docs\paper.pdf` || again[2].path != `C:\papers` {
+	if len(again) != 3 || again[0] != docs || again[1].path != nativePath("C:/docs/paper.pdf") || again[2].path != nativePath("C:/papers") {
 		t.Errorf("items = %+v, want the opening order", again)
 	}
 }

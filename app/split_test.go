@@ -13,7 +13,7 @@ import (
 // again starts with the empty prompt and a chooser.
 func TestToggleSplitClosesThePaneAndForgetsItsDocument(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)
@@ -38,7 +38,7 @@ func TestToggleSplitClosesThePaneAndForgetsItsDocument(t *testing.T) {
 // Closing the tab the split pane shows empties the pane but leaves it open.
 func TestClosingTheSplitTabEmptiesTheSplitPane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`), newTab(3, `C:\docs\book.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf")), newTab(3, nativePath("C:/docs/book.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)
@@ -55,7 +55,7 @@ func TestClosingTheSplitTabEmptiesTheSplitPane(t *testing.T) {
 // Closing another tab leaves the split pane's document alone.
 func TestClosingAnotherTabKeepsTheSplitDocument(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)
@@ -69,7 +69,7 @@ func TestClosingAnotherTabKeepsTheSplitDocument(t *testing.T) {
 // Closing all the closable tabs empties the split pane when its tab is gone.
 func TestClosingAllEmptiesTheSplitPane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)
@@ -87,7 +87,7 @@ func TestClosingAllEmptiesTheSplitPane(t *testing.T) {
 // that lists the open tabs.
 func TestSplitPaneChoosesAnOpenDocument(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	theme := readerChrome(ui.LightTheme(), accentPresets[defaultAccent])
 	tt := ui.NewTester(func() { d.splitPane(theme.Background) }, 420, 500)
@@ -113,7 +113,7 @@ func TestSplitPaneChoosesAnOpenDocument(t *testing.T) {
 // While the split pane shows a document its title is its tab's name.
 func TestSplitPaneTitlesTheChosenDocument(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	theme := readerChrome(ui.LightTheme(), accentPresets[defaultAccent])
@@ -149,7 +149,7 @@ func TestSplitMessage(t *testing.T) {
 // the pane brings it back.
 func TestSplitPaneHeaderCanBeHidden(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)

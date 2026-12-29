@@ -10,7 +10,7 @@ import (
 // The sidebar reads the state and the document of the pane it follows.
 func TestSidebarFollowsTheReadingPane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	d.status.Set(pdf.State{PageCount: 3})
@@ -19,7 +19,7 @@ func TestSidebarFollowsTheReadingPane(t *testing.T) {
 	if got := d.sidebarState().Peek().PageCount; got != 3 {
 		t.Errorf("sidebar page count %d, want the main pane's 3", got)
 	}
-	if path, ok := d.sidebarDocumentPath(); !ok || path != `C:\docs\paper.pdf` {
+	if path, ok := d.sidebarDocumentPath(); !ok || path != nativePath("C:/docs/paper.pdf") {
 		t.Errorf("sidebar document %q, ok %v, want the main pane's paper.pdf", path, ok)
 	}
 
@@ -27,7 +27,7 @@ func TestSidebarFollowsTheReadingPane(t *testing.T) {
 	if got := d.sidebarState().Peek().PageCount; got != 5 {
 		t.Errorf("sidebar page count %d, want the split pane's 5", got)
 	}
-	if path, ok := d.sidebarDocumentPath(); !ok || path != `C:\docs\notes.pdf` {
+	if path, ok := d.sidebarDocumentPath(); !ok || path != nativePath("C:/docs/notes.pdf") {
 		t.Errorf("sidebar document %q, ok %v, want the split pane's notes.pdf", path, ok)
 	}
 
@@ -41,7 +41,7 @@ func TestSidebarFollowsTheReadingPane(t *testing.T) {
 // does not, so passing over a pane does not switch the sidebar repeatedly.
 func TestSidebarFollowsTheClickIntoTheSplitPane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)
@@ -73,7 +73,7 @@ func TestSidebarFollowsTheClickIntoTheSplitPane(t *testing.T) {
 // without reading the document again.
 func TestSidebarPaneSwitchRestoresItsCachedState(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	d.status.Set(pdf.State{DisplayedGeneration: 1})
@@ -141,7 +141,7 @@ func TestSidebarPaneSwitchRestoresItsCachedState(t *testing.T) {
 // starts a fresh scan there.
 func TestSidebarCacheLeavesAnUnfinishedFindScanToRunAgain(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	d.status.Set(pdf.State{DisplayedGeneration: 1})
@@ -164,7 +164,7 @@ func TestSidebarCacheLeavesAnUnfinishedFindScanToRunAgain(t *testing.T) {
 // A new document in a pane and closing its tab both free the cached state.
 func TestSidebarCacheIsDroppedWhenItsDocumentOrTabGoes(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	d.status.Set(pdf.State{DisplayedGeneration: 1})
@@ -196,7 +196,7 @@ func TestSidebarCacheIsDroppedWhenItsDocumentOrTabGoes(t *testing.T) {
 // document the sidebar read before.
 func TestSetSidebarPaneResetsTheOldDocumentState(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	d.outline.Set(pdf.OutlineResult{DisplayedGeneration: 1})
@@ -238,7 +238,7 @@ func TestSetSidebarPaneResetsTheOldDocumentState(t *testing.T) {
 // not the state of the other pane.
 func TestSidebarChangedClearsOnlyTheFollowedPane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitTab.Set(2)
 	d.setSidebarPane(readerSplit)
@@ -264,7 +264,7 @@ func TestSidebarChangedClearsOnlyTheFollowedPane(t *testing.T) {
 // Closing the split pane gives the sidebar back to the main pane.
 func TestClosingTheSplitPaneReturnsTheSidebarToMain(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)

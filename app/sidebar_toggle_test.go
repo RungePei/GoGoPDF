@@ -15,7 +15,7 @@ func TestToolbarTogglesTheSidebar(t *testing.T) {
 	d := newDemo()
 	d.status.Set(pdf.State{PageCount: 4, Page: 1})
 	d.panel.Set(panelExplorer)
-	d.documents.Set([]string{`C:\docs\paper.pdf`})
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf")})
 	d.splitOn.Set(true)
 	tt := ui.NewTester(d.view, 900, 700)
 	defer tt.Close()

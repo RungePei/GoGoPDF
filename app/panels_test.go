@@ -12,8 +12,8 @@ import (
 // the displayed one: every tab reads the same list.
 func TestRecentFilesPanelListsEveryOpenDocument(t *testing.T) {
 	d := newDemo()
-	d.documents.Set([]string{`C:\docs\paper.pdf`, `C:\docs\notes.pdf`})
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	tt := ui.NewTester(func() { d.newRecentRows(); d.recentPanel() }, 260, 400)
 	defer tt.Close()
@@ -28,7 +28,7 @@ func TestRecentFilesPanelListsEveryOpenDocument(t *testing.T) {
 // each row keeps the key of its path, so moving one document to the top does
 // not change the keys of the other rows.
 func TestRecentFilesPanelListsNewestFirst(t *testing.T) {
-	paper, notes, draft := `C:\docs\paper.pdf`, `C:\docs\notes.pdf`, `C:\docs\draft.pdf`
+	paper, notes, draft := nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf"), nativePath("C:/docs/draft.pdf")
 	rows := buildRecentRows([]string{paper, notes, draft})
 	var names []string
 	for _, row := range rows {
@@ -62,7 +62,7 @@ func TestRecentFilesPanelListsNewestFirst(t *testing.T) {
 // A document opened more than once has a single row at its latest open, and
 // the panel shows no duplicate of it.
 func TestRecentFilesPanelKeepsOneEntryPerDocument(t *testing.T) {
-	paper, notes := `C:\docs\paper.pdf`, `C:\docs\notes.pdf`
+	paper, notes := nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")
 	rows := buildRecentRows([]string{paper, notes, paper, notes, notes})
 	var names []string
 	for _, row := range rows {
@@ -93,8 +93,8 @@ func TestRecentFilesPanelKeepsOneEntryPerDocument(t *testing.T) {
 // Choosing an open document's row chooses its tab.
 func TestRecentFilesPanelChoosesAnOpenDocumentTab(t *testing.T) {
 	d := newDemo()
-	d.documents.Set([]string{`C:\docs\paper.pdf`, `C:\docs\notes.pdf`})
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	tt := ui.NewTester(func() { d.newRecentRows(); d.recentPanel() }, 260, 400)
 	defer tt.Close()
@@ -112,7 +112,7 @@ func TestRecentFilesPanelChoosesAnOpenDocumentTab(t *testing.T) {
 // the Files panel.
 func TestRecentFilesPanelKeepsAClosedDocumentsRow(t *testing.T) {
 	d := newDemo()
-	paper, notes := `C:\docs\paper.pdf`, `C:\docs\notes.pdf`
+	paper, notes := nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")
 	d.documents.Set([]string{paper, notes})
 	d.tabs.Set([]tab{newTab(1, paper), newTab(2, notes)})
 	d.tabSeq = 2
@@ -148,11 +148,11 @@ func TestRecentFilesPanelKeepsAClosedDocumentsRow(t *testing.T) {
 // entries are listed under it while it is expanded.
 func TestExplorerPanelRootsTheTreeAtItsFolder(t *testing.T) {
 	d := newDemo()
-	root := `C:\docs`
+	root := nativePath("C:/docs")
 	d.openedItems.Set([]openedItem{{path: root, isDir: true}})
 	d.folderExpanded.Add(root)
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
-		root: {{name: "paper.pdf", path: root + `\paper.pdf`}},
+		root: {{name: "paper.pdf", path: root + nativePath("/paper.pdf")}},
 	}})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer tt.Close()
@@ -169,19 +169,19 @@ func TestExplorerPanelRootsTheTreeAtItsFolder(t *testing.T) {
 // earlier ones, and each folder keeps its own expansion state.
 func TestExplorerPanelListsOpenedItemsInOpeningOrder(t *testing.T) {
 	d := newDemo()
-	docs, papers := `C:\docs`, `C:\papers`
+	docs, papers := nativePath("C:/docs"), nativePath("C:/papers")
 	d.openedItems.Set([]openedItem{
 		{path: docs, isDir: true},
-		{path: `C:\docs\paper.pdf`},
+		{path: nativePath("C:/docs/paper.pdf")},
 		{path: papers, isDir: true},
 	})
 	d.folderExpanded.Add(docs)
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
 		docs: {
-			{name: "notes.pdf", path: `C:\docs\notes.pdf`},
-			{name: "sub", path: `C:\docs\sub`, isDir: true},
+			{name: "notes.pdf", path: nativePath("C:/docs/notes.pdf")},
+			{name: "sub", path: nativePath("C:/docs/sub"), isDir: true},
 		},
-		papers: {{name: "draft.pdf", path: `C:\papers\draft.pdf`}},
+		papers: {{name: "draft.pdf", path: nativePath("C:/papers/draft.pdf")}},
 	}})
 
 	rows := d.buildExplorerRows(d.folders.Peek(), d.openedItems.Peek())
@@ -210,20 +210,20 @@ func TestExplorerPanelListsOpenedItemsInOpeningOrder(t *testing.T) {
 // own give every row a distinct key.
 func TestExplorerRowsKeepKeysUniqueAcrossOverlappingItems(t *testing.T) {
 	d := newDemo()
-	docs := `C:\docs`
+	docs := nativePath("C:/docs")
 	d.openedItems.Set([]openedItem{
 		{path: docs, isDir: true},
-		{path: docs + `\sub`, isDir: true},
-		{path: docs + `\notes.pdf`},
+		{path: docs + nativePath("/sub"), isDir: true},
+		{path: docs + nativePath("/notes.pdf")},
 	})
 	d.folderExpanded.Add(docs)
-	d.folderExpanded.Add(docs + `\sub`)
+	d.folderExpanded.Add(docs + nativePath("/sub"))
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
 		docs: {
-			{name: "sub", path: docs + `\sub`, isDir: true},
-			{name: "notes.pdf", path: docs + `\notes.pdf`},
+			{name: "sub", path: docs + nativePath("/sub"), isDir: true},
+			{name: "notes.pdf", path: docs + nativePath("/notes.pdf")},
 		},
-		docs + `\sub`: {{name: "deep.pdf", path: docs + `\sub\deep.pdf`}, {name: "notes.pdf", path: docs + `\sub\notes.pdf`}},
+		docs + nativePath("/sub"): {{name: "deep.pdf", path: docs + nativePath("/sub/deep.pdf")}, {name: "notes.pdf", path: docs + nativePath("/sub/notes.pdf")}},
 	}})
 	seen := map[string]bool{}
 	for _, row := range d.buildExplorerRows(d.folders.Peek(), d.openedItems.Peek()) {
@@ -241,7 +241,7 @@ func TestExplorerRowsKeepKeysUniqueAcrossOverlappingItems(t *testing.T) {
 // the Recent files panel does not replace that hint.
 func TestExplorerPanelReportsNoOpenedItems(t *testing.T) {
 	d := newDemo()
-	d.documents.Set([]string{`C:\docs\paper.pdf`})
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf")})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer tt.Close()
 	if !tt.HasText(locales.NoOpenedItems()) {
@@ -266,7 +266,7 @@ func TestRecentFilesPanelReportsTheEmptyState(t *testing.T) {
 // A listed document is shown without the empty-state hint.
 func TestRecentFilesPanelListsADocumentWithoutAHint(t *testing.T) {
 	d := newDemo()
-	d.documents.Set([]string{`C:\docs\paper.pdf`})
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf")})
 	tt := ui.NewTester(func() { d.newRecentRows(); d.recentPanel() }, 260, 400)
 	defer tt.Close()
 	for _, text := range tt.Texts() {
@@ -280,11 +280,11 @@ func TestRecentFilesPanelListsADocumentWithoutAHint(t *testing.T) {
 // a document recorded only in the Recent files panel is not repeated there.
 func TestFilesPanelDoesNotListRecentOnlyDocuments(t *testing.T) {
 	d := newDemo()
-	d.documents.Set([]string{`C:\docs\paper.pdf`})
-	d.openedItems.Set([]openedItem{{path: `C:\docs`, isDir: true}})
-	d.folderExpanded.Add(`C:\docs`)
+	d.documents.Set([]string{nativePath("C:/docs/paper.pdf")})
+	d.openedItems.Set([]openedItem{{path: nativePath("C:/docs"), isDir: true}})
+	d.folderExpanded.Add(nativePath("C:/docs"))
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
-		`C:\docs`: {{name: "notes.pdf", path: `C:\docs\notes.pdf`}},
+		nativePath("C:/docs"): {{name: "notes.pdf", path: nativePath("C:/docs/notes.pdf")}},
 	}})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer tt.Close()
@@ -300,23 +300,23 @@ func TestFilesPanelDoesNotListRecentOnlyDocuments(t *testing.T) {
 // Recent files panel, without adding a top-level row beside the tree.
 func TestExplorerTreeDocumentOpensWithoutATopLevelRow(t *testing.T) {
 	d := newDemo()
-	d.openedItems.Set([]openedItem{{path: `C:\docs`, isDir: true}})
-	d.folderExpanded.Add(`C:\docs`)
+	d.openedItems.Set([]openedItem{{path: nativePath("C:/docs"), isDir: true}})
+	d.folderExpanded.Add(nativePath("C:/docs"))
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
-		`C:\docs`: {{name: "notes.pdf", path: `C:\docs\notes.pdf`}},
+		nativePath("C:/docs"): {{name: "notes.pdf", path: nativePath("C:/docs/notes.pdf")}},
 	}})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer tt.Close()
 	if err := tt.Click("notes.pdf"); err != nil {
 		t.Fatal(err)
 	}
-	if got := d.documents.Peek(); len(got) != 1 || got[0] != `C:\docs\notes.pdf` {
+	if got := d.documents.Peek(); len(got) != 1 || got[0] != nativePath("C:/docs/notes.pdf") {
 		t.Errorf("documents = %q, want the tree's PDF listed in Recent files once", got)
 	}
-	if got := d.tabs.Peek(); len(got) != 1 || got[0].path != `C:\docs\notes.pdf` {
+	if got := d.tabs.Peek(); len(got) != 1 || got[0].path != nativePath("C:/docs/notes.pdf") {
 		t.Errorf("tabs = %+v, want the tree's PDF opened", got)
 	}
-	if got := d.openedItems.Peek(); len(got) != 1 || got[0].path != `C:\docs` || !got[0].isDir {
+	if got := d.openedItems.Peek(); len(got) != 1 || got[0].path != nativePath("C:/docs") || !got[0].isDir {
 		t.Errorf("opened items = %+v, want only the opened folder tree", got)
 	}
 }
@@ -326,18 +326,18 @@ func TestExplorerTreeDocumentOpensWithoutATopLevelRow(t *testing.T) {
 func TestExplorerTopLevelPDFRowOpensWithoutARepeatedRow(t *testing.T) {
 	d := newDemo()
 	d.openedItems.Set([]openedItem{
-		{path: `C:\docs`, isDir: true},
-		{path: `C:\other\paper.pdf`},
+		{path: nativePath("C:/docs"), isDir: true},
+		{path: nativePath("C:/other/paper.pdf")},
 	})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer tt.Close()
 	if err := tt.Click("paper.pdf"); err != nil {
 		t.Fatal(err)
 	}
-	if got := d.tabs.Peek(); len(got) != 1 || got[0].path != `C:\other\paper.pdf` {
+	if got := d.tabs.Peek(); len(got) != 1 || got[0].path != nativePath("C:/other/paper.pdf") {
 		t.Errorf("tabs = %+v, want paper.pdf opened", got)
 	}
-	if got := d.openedItems.Peek(); len(got) != 2 || got[0].path != `C:\docs` || got[1].path != `C:\other\paper.pdf` {
+	if got := d.openedItems.Peek(); len(got) != 2 || got[0].path != nativePath("C:/docs") || got[1].path != nativePath("C:/other/paper.pdf") {
 		t.Errorf("opened items = %+v, want the folder and the single paper.pdf row", got)
 	}
 }

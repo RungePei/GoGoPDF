@@ -147,7 +147,7 @@ func TestToolbarSplitViewControlsThePaneHeader(t *testing.T) {
 // clicked, as the sidebar, Find and the outline panels do.
 func TestToolbarFollowsTheActiveReadingPane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)
@@ -252,7 +252,7 @@ func TestToolbarZoomFieldAppliesTypedPercentage(t *testing.T) {
 // has the focus, restoring the current zoom when the reader leaves it.
 func TestToolbarZoomFieldFollowsActivePane(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	d.splitOn.Set(true)
 	d.splitTab.Set(2)

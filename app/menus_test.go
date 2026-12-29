@@ -13,13 +13,13 @@ import (
 // tab that shows its document, and takes that tree's expansion with it.
 func TestFilesMenuClosesOnlyTheOpenedItem(t *testing.T) {
 	d := newDemo()
-	docs := `C:\docs`
-	d.openedItems.Set([]openedItem{{path: docs, isDir: true}, {path: `C:\other\paper.pdf`}})
+	docs := nativePath("C:/docs")
+	d.openedItems.Set([]openedItem{{path: docs, isDir: true}, {path: nativePath("C:/other/paper.pdf")}})
 	d.folderExpanded.Add(docs)
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
-		docs: {{name: "notes.pdf", path: docs + `\notes.pdf`}},
+		docs: {{name: "notes.pdf", path: docs + nativePath("/notes.pdf")}},
 	}})
-	d.tabs.Set([]tab{newTab(1, docs+`\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, docs+nativePath("/notes.pdf"))})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer checkMenuTester(t, tt)
 	if err := tt.RightClick("docs"); err != nil {
@@ -33,7 +33,7 @@ func TestFilesMenuClosesOnlyTheOpenedItem(t *testing.T) {
 	if err := tt.ChooseMenuItem(locales.Close()); err != nil {
 		t.Fatal(err)
 	}
-	if got := d.openedItems.Peek(); len(got) != 1 || got[0].path != `C:\other\paper.pdf` {
+	if got := d.openedItems.Peek(); len(got) != 1 || got[0].path != nativePath("C:/other/paper.pdf") {
 		t.Errorf("opened items = %+v, want only paper.pdf", got)
 	}
 	if d.folderExpanded.PeekHas(docs) {
@@ -48,11 +48,11 @@ func TestFilesMenuClosesOnlyTheOpenedItem(t *testing.T) {
 // to the opened item that roots the tree.
 func TestFilesTreeRowMenuKeepsTheTreeWhole(t *testing.T) {
 	d := newDemo()
-	docs := `C:\docs`
+	docs := nativePath("C:/docs")
 	d.openedItems.Set([]openedItem{{path: docs, isDir: true}})
 	d.folderExpanded.Add(docs)
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
-		docs: {{name: "notes.pdf", path: docs + `\notes.pdf`}},
+		docs: {{name: "notes.pdf", path: docs + nativePath("/notes.pdf")}},
 	}})
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
 	defer checkMenuTester(t, tt)
@@ -79,7 +79,7 @@ func TestFilesTreeRowMenuKeepsTheTreeWhole(t *testing.T) {
 // path is held in the credential store; forgetting it hides the item again.
 func TestFilesMenuForgetPasswordOnlyWhileSaved(t *testing.T) {
 	d := newDemo()
-	path := `C:\docs\paper.pdf`
+	path := nativePath("C:/docs/paper.pdf")
 	d.openedItems.Set([]openedItem{{path: path}})
 	d.savedPasswords.Add(path)
 	tt := ui.NewTester(func() { d.newExplorerRows(); d.explorerPanel() }, 260, 400)
@@ -108,7 +108,7 @@ func TestFilesMenuForgetPasswordOnlyWhileSaved(t *testing.T) {
 // Files panel's password actions; its title button empties the whole list.
 func TestRecentMenuRemovesOneRowAndClearsTheList(t *testing.T) {
 	d := newDemo()
-	paper, notes := `C:\docs\paper.pdf`, `C:\docs\notes.pdf`
+	paper, notes := nativePath("C:/docs/paper.pdf"), nativePath("C:/docs/notes.pdf")
 	d.documents.Set([]string{paper, notes})
 	d.savedPasswords.Add(paper) // a saved password must not leak into this menu
 	tt := ui.NewTester(func() { d.newRecentRows(); d.recentPanel() }, 260, 400)
@@ -143,12 +143,12 @@ func TestRecentMenuRemovesOneRowAndClearsTheList(t *testing.T) {
 // middle of a tree lands at the next root. Move Up and Move Down agree.
 func TestFilesRootRowsReorderTheOpenedItems(t *testing.T) {
 	d := newDemo()
-	docs, papers := `C:\docs`, `C:\papers`
-	paper := `C:\other\paper.pdf`
+	docs, papers := nativePath("C:/docs"), nativePath("C:/papers")
+	paper := nativePath("C:/other/paper.pdf")
 	d.openedItems.Set([]openedItem{{path: docs, isDir: true}, {path: papers, isDir: true}, {path: paper}})
 	d.folderExpanded.Add(docs)
 	d.folders.Set(folderListing{entries: map[string][]folderEntry{
-		docs: {{name: "notes.pdf", path: docs + `\notes.pdf`}},
+		docs: {{name: "notes.pdf", path: docs + nativePath("/notes.pdf")}},
 	}})
 	flat := d.buildExplorerRows(d.folders.Peek(), d.openedItems.Peek())
 	rootDocs := slices.IndexFunc(flat, func(r folderRow) bool { return r.path == docs && r.root })
@@ -213,7 +213,7 @@ func TestThumbnailMenuHidesAndUnhidesAPage(t *testing.T) {
 // The tab menu keeps its actions after they moved into the message catalogs.
 func TestTabMenuUsesCatalogLabels(t *testing.T) {
 	d := newDemo()
-	d.tabs.Set([]tab{newTab(1, `C:\docs\paper.pdf`), newTab(2, `C:\docs\notes.pdf`)})
+	d.tabs.Set([]tab{newTab(1, nativePath("C:/docs/paper.pdf")), newTab(2, nativePath("C:/docs/notes.pdf"))})
 	d.active.Set(0)
 	tt := ui.NewTester(func() { d.tabBar() }, 700, 60)
 	defer checkMenuTester(t, tt)
