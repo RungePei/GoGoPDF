@@ -33,10 +33,15 @@ for arch in arm64 amd64; do
   stage="resources/darwin-$arch"
   rm -rf "$stage"
   mkdir -p "$stage"
+  # Go calls the Intel architecture amd64; clang expects x86_64.
+  cc_arch="$arch"
+  if [ "$arch" = amd64 ]; then
+    cc_arch=x86_64
+  fi
   # The rpath stays @loader_path: dyld resolves it against the worker's
   # directory in Contents/Resources, wherever the app is installed.
   GOOS=darwin GOARCH="$arch" CGO_ENABLED=1 \
-    CC="clang -arch $arch" \
+    CC="clang -arch $cc_arch" \
     PKG_CONFIG_LIBDIR="$sdk" PKG_CONFIG_PATH= \
     go build -tags pdfium_experimental \
     -ldflags '-extldflags=-Wl,-rpath,@loader_path' \
