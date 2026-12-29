@@ -49,6 +49,8 @@ for arch in arm64 amd64; do
   cp "$libdir/libpdfium.dylib" "$stage/libpdfium.dylib"
 done
 
-go tool mygo build -platform darwin/universal "$@"
+# MyGo defaults CGO_ENABLED=0 unless it is already set, which would exclude
+# defaultpdf_darwin.go and its Launch Services calls from the app build.
+CGO_ENABLED=1 go tool mygo build -platform darwin/universal "$@"
 
 echo "macOS universal package in $root/build/darwin-universal"
