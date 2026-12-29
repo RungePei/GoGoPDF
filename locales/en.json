@@ -1,0 +1,786 @@
+{
+  "@@locale": "en",
+  "navigationBar": "Navigation bar",
+  "@navigationBar": {
+    "description": "The icon rail at the window's left edge, which opens the panels."
+  },
+  "files": "Files",
+  "@files": {
+    "description": "The file explorer panel, and its icon in the rail."
+  },
+  "documentOutline": "Document outline",
+  "@documentOutline": {
+    "description": "The outline panel, and its icon in the rail."
+  },
+  "pageThumbnails": "Page thumbnails",
+  "@pageThumbnails": {
+    "description": "The thumbnails panel, and its icon in the rail."
+  },
+  "outline": "Outline",
+  "@outline": {
+    "description": "The title of the outline panel."
+  },
+  "thumbnails": "Thumbnails",
+  "@thumbnails": {
+    "description": "The title of the thumbnails panel."
+  },
+  "openFolderOrPDF": "Open folder or PDF",
+  "@openFolderOrPDF": {
+    "description": "The Files panel's action, which opens a menu of what to open."
+  },
+  "openFolderMenu": "Open folder…",
+  "@openFolderMenu": {
+    "description": "The menu item that asks for a folder to explore."
+  },
+  "openPDFMenu": "Open PDF…",
+  "@openPDFMenu": {
+    "description": "The menu item that asks for a PDF file to show."
+  },
+  "noFileOpened": "No file opened yet",
+  "@noFileOpened": {
+    "description": "The Recent files panel, while it lists no document."
+  },
+  "noOpenedItems": "No files or folders opened yet",
+  "@noOpenedItems": {
+    "description": "The Files panel, while it lists no opened folder and no opened document."
+  },
+  "readingOutline": "Reading outline…",
+  "@readingOutline": {
+    "description": "The outline panel, while the document's bookmarks are read."
+  },
+  "noOutline": "This document has no outline",
+  "@noOutline": {
+    "description": "The outline panel, for a document without bookmarks."
+  },
+  "outlineIncomplete": "The outline is incomplete.",
+  "@outlineIncomplete": {
+    "description": "The outline panel, where the reader stopped at its entry limit."
+  },
+  "untitledBookmark": "Untitled bookmark",
+  "@untitledBookmark": {
+    "description": "An outline entry the document gives no title."
+  },
+  "collapse": "Collapse {name}",
+  "@collapse": {
+    "description": "The button folding what name says, as a folder or an outline entry.",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "expand": "Expand {name}",
+  "@expand": {
+    "description": "The button unfolding what name says, as a folder or an outline entry.",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "noPages": "No pages",
+  "@noPages": {
+    "description": "The thumbnails panel, for a viewer without a document."
+  },
+  "page": "Page {number}",
+  "@page": {
+    "description": "A page preview, named its number.",
+    "placeholders": {
+      "number": { "type": "int", "example": "3" }
+    }
+  },
+  "pdfControls": "PDF controls",
+  "@pdfControls": {
+    "description": "The toolbar, as assistive technology reads it."
+  },
+  "previousPage": "Previous page",
+  "@previousPage": {
+    "description": "The button going to the page before the one in view."
+  },
+  "nextPage": "Next page",
+  "@nextPage": {
+    "description": "The button going to the page after the one in view."
+  },
+  "pageNumber": "Page number",
+  "@pageNumber": {
+    "description": "The field taking a page number to go to."
+  },
+  "zoomOut": "Zoom out",
+  "@zoomOut": {
+    "description": "The button making the pages smaller."
+  },
+  "zoomIn": "Zoom in",
+  "@zoomIn": {
+    "description": "The button making the pages larger."
+  },
+  "zoomLevel": "Zoom level",
+  "@zoomLevel": {
+    "description": "The toolbar field taking a zoom percentage to apply."
+  },
+  "findInDocument": "Find in document",
+  "@findInDocument": {
+    "description": "The toolbar button opening the search bar, and the bar's field."
+  },
+  "pageViewSingle": "Single page",
+  "@pageViewSingle": {
+    "description": "The toolbar button showing one page per row."
+  },
+  "pageViewTwo": "Two pages",
+  "@pageViewTwo": {
+    "description": "The toolbar button showing two pages per row."
+  },
+  "pageViewThree": "Three pages",
+  "@pageViewThree": {
+    "description": "The toolbar button showing three pages per row."
+  },
+  "fitWidth": "Fit width",
+  "@fitWidth": {
+    "description": "The toolbar button fitting the page's width to the reading area."
+  },
+  "fitPage": "Fit page",
+  "@fitPage": {
+    "description": "The toolbar button fitting the whole page to the reading area."
+  },
+  "rotateClockwise": "Rotate clockwise",
+  "@rotateClockwise": {
+    "description": "The toolbar button turning the page view by a quarter turn."
+  },
+  "hideToolbar": "Hide toolbar",
+  "@hideToolbar": {
+    "description": "The tab strip button hiding the toolbar row for distraction-free reading."
+  },
+  "showToolbar": "Show toolbar",
+  "@showToolbar": {
+    "description": "The tab strip button bringing the hidden toolbar row back."
+  },
+  "hideSidebar": "Hide sidebar",
+  "@hideSidebar": {
+    "description": "The toolbar button hiding the navigation sidebar, including the rail and its buttons."
+  },
+  "showSidebar": "Show sidebar",
+  "@showSidebar": {
+    "description": "The toolbar button bringing the hidden navigation sidebar back."
+  },
+  "splitView": "Split view",
+  "@splitView": {
+    "description": "The toolbar button showing a second document beside the reader."
+  },
+  "splitViewPane": "Split view pane",
+  "@splitViewPane": {
+    "description": "The second reading pane, as assistive technology reads it."
+  },
+  "splitChooseDocument": "Choose document",
+  "@splitChooseDocument": {
+    "description": "The split pane's button opening the list of open documents."
+  },
+  "closeSplitView": "Close split view",
+  "@closeSplitView": {
+    "description": "The button closing the second reading pane."
+  },
+  "hideSplitHeader": "Hide split pane header",
+  "@hideSplitHeader": {
+    "description": "The split pane's button hiding the header over its document."
+  },
+  "showSplitHeader": "Show split pane header",
+  "@showSplitHeader": {
+    "description": "The toolbar button bringing back a hidden split pane header."
+  },
+  "splitViewHint": "Choose a document to read beside this one.",
+  "@splitViewHint": {
+    "description": "The split pane's empty state telling how to choose a document."
+  },
+  "splitViewNoDocument": "No document",
+  "@splitViewNoDocument": {
+    "description": "The split pane's title while it shows no document."
+  },
+  "openInSplitView": "Open in Split View",
+  "@openInSplitView": {
+    "description": "The tab menu item showing the tab's document in the second reading pane."
+  },
+  "splitViewPasswordHint": "This document needs a password. Open it in a tab first.",
+  "@splitViewPasswordHint": {
+    "description": "The split pane's message for a document that needs a password."
+  },
+  "searchControls": "Search controls",
+  "@searchControls": {
+    "description": "The search bar, as assistive technology reads it."
+  },
+  "findText": "Find text",
+  "@findText": {
+    "description": "The search bar's field, as assistive technology reads it."
+  },
+  "previousMatch": "Previous match",
+  "@previousMatch": {
+    "description": "The search bar button going to the match before the current one."
+  },
+  "nextMatch": "Next match",
+  "@nextMatch": {
+    "description": "The search bar button going to the match after the current one."
+  },
+  "closeFind": "Close find",
+  "@closeFind": {
+    "description": "The search bar button closing it and clearing the highlight."
+  },
+  "searching": "Searching…",
+  "@searching": {
+    "description": "The search bar, while a query is searched."
+  },
+  "matchOnPage": "Match on page {page}",
+  "@matchOnPage": {
+    "description": "The search bar, naming the page of the current match.",
+    "placeholders": {
+      "page": { "type": "int", "example": "4" }
+    }
+  },
+  "noMatches": "No matches",
+  "@noMatches": {
+    "description": "The search bar, for a query the document does not have."
+  },
+  "openFolder": "Open folder",
+  "@openFolder": {
+    "description": "The title of the dialog asking for a folder to explore."
+  },
+  "openPDF": "Open PDF",
+  "@openPDF": {
+    "description": "The title of the dialog asking for a PDF file to show."
+  },
+  "open": "Open",
+  "@open": {
+    "description": "The button of the dialogs that take a path, which opens what was chosen."
+  },
+  "pdfFilter": "PDF",
+  "@pdfFilter": {
+    "description": "The name of the file type the dialogs taking a PDF show."
+  },
+  "pdfPassword": "PDF password",
+  "@pdfPassword": {
+    "description": "The field taking the password of an encrypted document."
+  },
+  "rememberPassword": "Remember password",
+  "@rememberPassword": {
+    "description": "The password card's check box keeping the password for the next open."
+  },
+  "unlock": "Unlock",
+  "@unlock": {
+    "description": "The button opening an encrypted document with the password typed."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "The button closing the password prompt without opening the document."
+  },
+  "openingPDF": "Opening PDF…",
+  "@openingPDF": {
+    "description": "The window, while a document is opened."
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "The toolbar button opening the settings, and the dialog's title."
+  },
+  "done": "Done",
+  "@done": {
+    "description": "The settings dialog's button closing it."
+  },
+  "settingsPersonalization": "Personalization",
+  "@settingsPersonalization": {
+    "description": "The settings dialog's heading over language, app theme, PDF theme, accent color and session restore."
+  },
+  "settingsSystemIntegration": "System integration",
+  "@settingsSystemIntegration": {
+    "description": "The settings dialog's heading over the default PDF application setting."
+  },
+  "settingsUpdates": "Updates",
+  "@settingsUpdates": {
+    "description": "The settings dialog's heading over the automatic update check and the manual check action."
+  },
+  "settingsNetwork": "Network",
+  "@settingsNetwork": {
+    "description": "The settings dialog's heading over the update proxy settings."
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "The settings dialog's sidebar title for the about section, and the section itself."
+  },
+  "settingsPersonalizationDescription": "Customize the app's language, theme, appearance and session restore.",
+  "@settingsPersonalizationDescription": {
+    "description": "The short explanation under the Personalization page title."
+  },
+  "settingsSystemIntegrationDescription": "Manage the system's default PDF reader.",
+  "@settingsSystemIntegrationDescription": {
+    "description": "The short explanation under the System integration page title."
+  },
+  "settingsUpdatesDescription": "Manage how the app checks for updates.",
+  "@settingsUpdatesDescription": {
+    "description": "The short explanation under the Updates page title."
+  },
+  "settingsNetworkDescription": "Configure the network proxy used for app updates.",
+  "@settingsNetworkDescription": {
+    "description": "The short explanation under the Network page title."
+  },
+  "settingsAboutDescription": "View the app version and related information.",
+  "@settingsAboutDescription": {
+    "description": "The short explanation under the About page title."
+  },
+  "aboutVersion": "Version",
+  "@aboutVersion": {
+    "description": "The about row showing the version the app runs."
+  },
+  "aboutGitHub": "GitHub",
+  "@aboutGitHub": {
+    "description": "The about row showing the address of the project's GitHub page, which opens in the browser."
+  },
+  "language": "Language",
+  "@language": {
+    "description": "The settings row choosing the language the app shows."
+  },
+  "followSystemLanguage": "Follow system",
+  "@followSystemLanguage": {
+    "description": "The language choice following the languages of the system, which the app shows in English where none of them is one it is written in."
+  },
+  "appearance": "App theme",
+  "@appearance": {
+    "description": "The settings row choosing the app theme: the system's, or a light or dark one."
+  },
+  "followSystem": "Follow system",
+  "@followSystem": {
+    "description": "The appearance choice following the desktop's light or dark appearance."
+  },
+  "light": "Light",
+  "@light": {
+    "description": "The appearance choice showing a light window."
+  },
+  "dark": "Dark",
+  "@dark": {
+    "description": "The appearance choice showing a dark window."
+  },
+  "switchToLightAppearance": "Switch to light appearance",
+  "@switchToLightAppearance": {
+    "description": "The toolbar button switching the window to the light appearance."
+  },
+  "switchToDarkAppearance": "Switch to dark appearance",
+  "@switchToDarkAppearance": {
+    "description": "The toolbar button switching the window to the dark appearance."
+  },
+  "pdfFollowsAppColors": "PDF theme",
+  "@pdfFollowsAppColors": {
+    "description": "The settings switch making PDF page colors follow the app theme; when off, pages keep their normal colors and the toolbar button controls their inversion."
+  },
+  "pdfThemeDescription": "Use the app theme's light or dark colors for PDF pages.",
+  "@pdfThemeDescription": {
+    "description": "The explanation under the PDF theme switch, telling it apart from the app theme."
+  },
+  "restoreLastSession": "Restore last session",
+  "@restoreLastSession": {
+    "description": "The settings switch choosing whether launches restore and closures save the last session."
+  },
+  "restoreLastSessionDescription": "Reopen the last tabs and layout on launch; when off, sessions are not saved.",
+  "@restoreLastSessionDescription": {
+    "description": "The explanation under the Restore last session switch, describing both launch restore and close saving."
+  },
+  "invertPDF": "Invert page colors",
+  "@invertPDF": {
+    "description": "The toolbar button temporarily switching PDF pages between their normal and inverted colors without changing the PDF colors settings."
+  },
+  "accentColor": "Accent color",
+  "@accentColor": {
+    "description": "The settings row and the color swatch group choosing the accent color the application uses for selected controls, highlights and focus rings."
+  },
+  "accentBlue": "Blue",
+  "@accentBlue": {
+    "description": "The accent color choice that uses the default blue accent."
+  },
+  "accentViolet": "Violet",
+  "@accentViolet": {
+    "description": "The accent color choice that uses a violet accent."
+  },
+  "accentTeal": "Teal",
+  "@accentTeal": {
+    "description": "The accent color choice that uses a teal accent."
+  },
+  "accentGreen": "Green",
+  "@accentGreen": {
+    "description": "The accent color choice that uses a green accent."
+  },
+  "accentOrange": "Orange",
+  "@accentOrange": {
+    "description": "The accent color choice that uses an orange accent."
+  },
+  "accentRose": "Rose",
+  "@accentRose": {
+    "description": "The accent color choice that uses a rose accent."
+  },
+  "defaultPDF": "Default PDF application",
+  "@defaultPDF": {
+    "description": "The settings row showing whether GoGoPDF is the default PDF application."
+  },
+  "defaultPDFIsDefault": "Set as default app",
+  "@defaultPDFIsDefault": {
+    "description": "The settings row's status while GoGoPDF is the default PDF application."
+  },
+  "defaultPDFIsNotDefault": "Not set",
+  "@defaultPDFIsNotDefault": {
+    "description": "The settings row's status while GoGoPDF is not the default PDF application."
+  },
+  "defaultPDFSet": "Set as default",
+  "@defaultPDFSet": {
+    "description": "The settings row's button that opens the place where GoGoPDF can be made the default PDF application."
+  },
+  "defaultPDFChooseInSettings": "Choose GoGoPDF in the system settings, then open this dialog again to see the change.",
+  "@defaultPDFChooseInSettings": {
+    "description": "The settings row after the system settings were opened for the user to choose GoGoPDF as the default PDF application."
+  },
+  "defaultPDFFailed": "Could not open the default app settings.",
+  "@defaultPDFFailed": {
+    "description": "The settings row when the system settings for the default PDF application could not be opened."
+  },
+  "updateCheck": "Automatic update checks",
+  "@updateCheck": {
+    "description": "The settings row choosing when GoGoPDF checks for a newer version: once when it starts, or on a schedule."
+  },
+  "updateCheckStartup": "At startup",
+  "@updateCheckStartup": {
+    "description": "The check strategy that checks once when the app starts."
+  },
+  "updateCheckDaily": "Every day",
+  "@updateCheckDaily": {
+    "description": "The check strategy that checks on a schedule, a day after the last check."
+  },
+  "checkForUpdates": "Check for updates",
+  "@checkForUpdates": {
+    "description": "The settings row offering to check for a newer version now, with the status of the last check beneath it."
+  },
+  "updateAvailable": "Version {version} is available.",
+  "@updateAvailable": {
+    "description": "The settings row's status while a newer version is out.",
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateProxy": "Update proxy",
+  "@updateProxy": {
+    "description": "The settings row choosing how the updater reaches its update source: the proxy of the system's settings, or one the user types in."
+  },
+  "updateProxySystem": "Follow system",
+  "@updateProxySystem": {
+    "description": "The proxy choice using the proxy of the system's settings."
+  },
+  "updateProxyManual": "Manual",
+  "@updateProxyManual": {
+    "description": "The proxy choice using the address typed in the field below."
+  },
+  "updateProxyAddress": "Proxy address",
+  "@updateProxyAddress": {
+    "description": "The settings field where the user types the proxy the updater uses."
+  },
+  "updateProxyHint": "HTTP, HTTPS or SOCKS5 proxy",
+  "@updateProxyHint": {
+    "description": "The hint under the proxy address field, naming the proxy protocols it accepts."
+  },
+  "updateProxyInvalid": "Enter a proxy as scheme://host:port, for example http://127.0.0.1:7890.",
+  "@updateProxyInvalid": {
+    "description": "The note under the proxy address field while the typed text is not a proxy address."
+  },
+  "softwareUpdate": "Software update",
+  "@softwareUpdate": {
+    "description": "The title of the update window and of the update notices."
+  },
+  "updateCheckNow": "Check now",
+  "@updateCheckNow": {
+    "description": "The settings button opening the update window for a check the user asked for."
+  },
+  "updateUpgrade": "Upgrade",
+  "@updateUpgrade": {
+    "description": "The tab strip's update button while a newer version is out: it opens the update window."
+  },
+  "updateInstall": "Install",
+  "@updateInstall": {
+    "description": "The tab strip's update button and the update window's button once the install package is downloaded: they run it."
+  },
+  "updateCurrentVersion": "Current version",
+  "@updateCurrentVersion": {
+    "description": "The update window's row showing the version the app runs."
+  },
+  "updateLatestVersion": "Latest version",
+  "@updateLatestVersion": {
+    "description": "The update window's row showing the newest release's version."
+  },
+  "updateChangelog": "What's new",
+  "@updateChangelog": {
+    "description": "The update window's heading over the newest release's notes."
+  },
+  "updateDownload": "Download installer",
+  "@updateDownload": {
+    "description": "The update window's button downloading the install package, showing its progress in the window."
+  },
+  "updateDownloadBackground": "Download in background",
+  "@updateDownloadBackground": {
+    "description": "The update window's button downloading the install package behind the window."
+  },
+  "updateDownloading": "Downloading…",
+  "@updateDownloading": {
+    "description": "The update window while the install package downloads."
+  },
+  "updateDownloaded": "The update is downloaded and ready to install.",
+  "@updateDownloaded": {
+    "description": "The update window when the install package is on disk."
+  },
+  "updateDownloadFailed": "The download failed. Try again.",
+  "@updateDownloadFailed": {
+    "description": "The update window when the install package could not be downloaded."
+  },
+  "updateCheckFailed": "Could not check for updates. Try again later.",
+  "@updateCheckFailed": {
+    "description": "The update window when the check of the update source failed."
+  },
+  "updateChecking": "Checking for updates…",
+  "@updateChecking": {
+    "description": "The update window while a check runs."
+  },
+  "updateUpToDate": "You are up to date.",
+  "@updateUpToDate": {
+    "description": "The update window when the app runs the newest version."
+  },
+  "updateLater": "Later",
+  "@updateLater": {
+    "description": "The update window's button closing it for now."
+  },
+  "updateNoPackage": "This release has no install package for this system. It can be downloaded from the release page.",
+  "@updateNoPackage": {
+    "description": "The update window when the newest release carries no package this system installs."
+  },
+  "updateOpenRelease": "Open release page",
+  "@updateOpenRelease": {
+    "description": "The update window's button opening the newest release in the browser, where no install package fits this system."
+  },
+  "find": "Find",
+  "@find": {
+    "description": "The Find panel."
+  },
+  "findResults": "Find results",
+  "@findResults": {
+    "description": "The Find panel's icon in the rail."
+  },
+  "typeKeyword": "Type a keyword and press Enter",
+  "@typeKeyword": {
+    "description": "The Find panel, while its field holds no query."
+  },
+  "pressEnterToSearch": "Press Enter to search",
+  "@pressEnterToSearch": {
+    "description": "The Find panel, for a query it has not searched yet."
+  },
+  "findingMatches": "{count, plural, one {Finding… # match} other {Finding… # matches}}",
+  "@findingMatches": {
+    "description": "The Find panel, while it scans the document for the query.",
+    "placeholders": {
+      "count": { "type": "int", "example": "12" }
+    }
+  },
+  "showingFirstMatches": "{count, plural, one {Showing the first # match} other {Showing the first # matches}}",
+  "@showingFirstMatches": {
+    "description": "The Find panel, where the scan stopped at its match limit.",
+    "placeholders": {
+      "count": { "type": "int", "example": "500" }
+    }
+  },
+  "noExtractableText": "No extractable text",
+  "@noExtractableText": {
+    "description": "A match whose page the document forbids copying from."
+  },
+  "matchCase": "Match case",
+  "@matchCase": {
+    "description": "The Find panel toggle making a match respect the case of its letters."
+  },
+  "useRegularExpression": "Use regular expression",
+  "@useRegularExpression": {
+    "description": "The Find panel toggle treating the query as a regular expression."
+  },
+  "matchCount": "{count, plural, one {# match} other {# matches}}",
+  "@matchCount": {
+    "description": "The Find panel's status line, counting the matches of its scan.",
+    "placeholders": {
+      "count": { "type": "int", "example": "12" }
+    }
+  },
+  "newTab": "New tab",
+  "@newTab": {
+    "description": "The tab strip's button that opens another document in a new tab."
+  },
+  "recentFiles": "Recent files",
+  "@recentFiles": {
+    "description": "The Recent files panel, and its icon in the rail."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "The tab menu item closing a tab, and the Files panel item closing a top-level file or folder listing."
+  },
+  "closeOthers": "Close Others",
+  "@closeOthers": {
+    "description": "The tab menu item closing every other tab that is not pinned."
+  },
+  "closeAll": "Close All",
+  "@closeAll": {
+    "description": "The tab menu item closing every tab that is not pinned."
+  },
+  "pinTab": "Pin Tab",
+  "@pinTab": {
+    "description": "The tab menu item keeping a tab out of Close Others and Close All."
+  },
+  "unpinTab": "Unpin Tab",
+  "@unpinTab": {
+    "description": "The tab menu item letting Close Others and Close All close a pinned tab again."
+  },
+  "closeTab": "Close Tab",
+  "@closeTab": {
+    "description": "The Files panel menu item closing the tab of a PDF listed inside a folder tree."
+  },
+  "openDocument": "Open",
+  "@openDocument": {
+    "description": "The menu item opening a PDF from a sidebar list."
+  },
+  "moveUp": "Move Up",
+  "@moveUp": {
+    "description": "The Files panel menu item moving a top-level item one place up."
+  },
+  "moveDown": "Move Down",
+  "@moveDown": {
+    "description": "The Files panel menu item moving a top-level item one place down."
+  },
+  "showInFolder": "Show in Folder",
+  "@showInFolder": {
+    "description": "The menu item asking the file manager to select a PDF or folder."
+  },
+  "removePasswordMenu": "Remove password…",
+  "@removePasswordMenu": {
+    "description": "The Files panel menu item asking to rewrite a PDF without encryption."
+  },
+  "forgetPassword": "Forget password",
+  "@forgetPassword": {
+    "description": "The Files panel menu item deleting a remembered password, shown only while one is saved."
+  },
+  "removeFromRecent": "Remove from Recent Files",
+  "@removeFromRecent": {
+    "description": "The Recent files panel menu item taking one entry out of the list."
+  },
+  "clearRecentFiles": "Clear recent files",
+  "@clearRecentFiles": {
+    "description": "The Recent files panel's title button emptying the list."
+  },
+  "hidePage": "Hide page",
+  "@hidePage": {
+    "description": "The thumbnails panel menu item hiding one page's preview."
+  },
+  "goToPage": "Go to page",
+  "@goToPage": {
+    "description": "The thumbnails panel menu item showing a page in the reader."
+  },
+  "hiddenPages": "Hidden pages",
+  "@hiddenPages": {
+    "description": "The thumbnails panel's title button listing the hidden pages."
+  },
+  "noHiddenPages": "No hidden pages",
+  "@noHiddenPages": {
+    "description": "The hidden pages menu while the document has none."
+  },
+  "unhideAllPages": "Unhide all pages",
+  "@unhideAllPages": {
+    "description": "The menu item showing every hidden page's preview again."
+  },
+  "goToMatch": "Go to match",
+  "@goToMatch": {
+    "description": "The Find panel menu item showing one match in the reader."
+  },
+  "removePasswordTitle": "Remove password",
+  "@removePasswordTitle": {
+    "description": "The title of the dialog rewriting a PDF without encryption."
+  },
+  "removePasswordExplanation": "This rewrites the file without encryption: anyone who can read it will be able to open and copy it.",
+  "@removePasswordExplanation": {
+    "description": "The warning of the dialog rewriting a PDF without encryption."
+  },
+  "removePasswordHint": "Password (leave empty if the file is not encrypted)",
+  "@removePasswordHint": {
+    "description": "The label of the dialog's password field."
+  },
+  "remove": "Remove",
+  "@remove": {
+    "description": "The button of the dialog rewriting a PDF without encryption."
+  },
+  "passwordRequired": "Password required",
+  "@passwordRequired": {
+    "description": "The title of the card asking for the password of an encrypted document."
+  },
+  "passwordRequiredExplanation": "This PDF is encrypted. Enter its password to open it.",
+  "@passwordRequiredExplanation": {
+    "description": "The explanation of the card asking for a password."
+  },
+  "incorrectPassword": "Incorrect password. Try again.",
+  "@incorrectPassword": {
+    "description": "The card's line after a password the document refused."
+  },
+  "documentPermissions": "Document permissions",
+  "@documentPermissions": {
+    "description": "The permission notice bar, as assistive technology reads it."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "The button closing the permission notice bar."
+  },
+  "openDocuments": "Open documents",
+  "@openDocuments": {
+    "description": "The tab strip's list, as assistive technology reads it."
+  },
+  "applicationIcon": "GoGoPDF application icon",
+  "@applicationIcon": {
+    "description": "The application icon at the left of the tab strip, as assistive technology reads it."
+  },
+  "permissionsSummary": "This PDF restricts {items}.",
+  "@permissionsSummary": {
+    "description": "The permission notice bar, naming what the document forbids.",
+    "placeholders": {
+      "items": { "type": "String" }
+    }
+  },
+  "permissionsJoin": "{items}, {next}",
+  "@permissionsJoin": {
+    "description": "The permission notice bar, adding one more restriction before the last.",
+    "placeholders": {
+      "items": { "type": "String" },
+      "next": { "type": "String" }
+    }
+  },
+  "permissionsFinalJoin": "{items} and {last}",
+  "@permissionsFinalJoin": {
+    "description": "The permission notice bar, adding the last restriction.",
+    "placeholders": {
+      "items": { "type": "String" },
+      "last": { "type": "String" }
+    }
+  },
+  "restrictionPrinting": "printing",
+  "@restrictionPrinting": {
+    "description": "A restriction of the permission notice bar."
+  },
+  "restrictionHighQualityPrinting": "high-quality printing",
+  "@restrictionHighQualityPrinting": {
+    "description": "A restriction of the permission notice bar."
+  },
+  "restrictionCopyingText": "copying text",
+  "@restrictionCopyingText": {
+    "description": "A restriction of the permission notice bar."
+  },
+  "restrictionAnnotations": "annotations and form filling",
+  "@restrictionAnnotations": {
+    "description": "A restriction of the permission notice bar."
+  },
+  "restrictionPageAssembly": "page assembly",
+  "@restrictionPageAssembly": {
+    "description": "A restriction of the permission notice bar."
+  },
+  "restrictionContentModification": "content modification",
+  "@restrictionContentModification": {
+    "description": "A restriction of the permission notice bar."
+  },
+  "passwordIncorrect": "The password is incorrect.",
+  "@passwordIncorrect": {
+    "description": "The remove-password dialog after a password the document refused."
+  },
+  "pdfNotProtected": "This PDF is not password protected.",
+  "@pdfNotProtected": {
+    "description": "The remove-password dialog for a document without a security handler."
+  }
+}

@@ -1,0 +1,206 @@
+name: Packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/package.yml"
+      - "mygo.json"
+      - "packaging/**"
+      - "scripts/**"
+      - "app/update.go"
+      - "app/update_test.go"
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache: true
+      - name: Install the arm64 cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Build the Linux packages
+        env:
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: bash scripts/build-linux.sh amd64 arm64
+      - name: Verify the Linux packages
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            deb=$(ls build/linux-"$arch"/gogopdf_*_"$arch".deb)
+            root="$RUNNER_TEMP/deb-$arch"
+            mkdir -p "$root"
+            dpkg-deb -x "$deb" "$root"
+            test -x "$root/opt/gogopdf/gogopdf"
+            test -x "$root/opt/gogopdf/pdfium-worker"
+            test -f "$root/opt/gogopdf/libpdfium.so"
+            test -f "$root/opt/gogopdf/pdfium/licenses/pdfium.txt"
+            test -f "$root/opt/gogopdf/LICENSE"
+            test -f "$root/usr/share/applications/gogopdf.desktop"
+            test -L "$root/usr/bin/gogopdf"
+            # The worker finds the library installed beside it. The output is
+            # read from a file: grep -q closes the pipe before readelf and tar
+            # finish, which pipefail reports as a failure.
+            readelf -d "$root/opt/gogopdf/pdfium-worker" > "$RUNNER_TEMP/readelf-$arch.txt"
+            grep -q 'RUNPATH.*\$ORIGIN' "$RUNNER_TEMP/readelf-$arch.txt"
+            archive=$(ls build/linux-"$arch"/gogopdf-*-linux-"$arch".tar.gz)
+            tar -tzf "$archive" > "$RUNNER_TEMP/archive-$arch.txt"
+            grep -qx pdfium-worker "$RUNNER_TEMP/archive-$arch.txt"
+            grep -qx libpdfium.so "$RUNNER_TEMP/archive-$arch.txt"
+            ls build/linux-"$arch"/gogopdf-*.rpm build/linux-"$arch"/PKGBUILD build/linux-"$arch"/install.sh
+          done
+          # The packaged amd64 worker starts with the library beside it.
+          GOGOPDF_REQUIRE_INTEGRATION=1 \
+            GOGOPDF_PDFIUM_WORKER="$RUNNER_TEMP/deb-amd64/opt/gogopdf/pdfium-worker" \
+            go test -count=1 ./pdf -run '^TestPasswordRetryAndExtractionPermissions$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            build/linux-amd64/
+            build/linux-arm64/
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache: true
+      - name: Build the macOS package
+        env:
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: bash scripts/build-macos.sh
+      - name: Verify the macOS package
+        run: |
+          set -euo pipefail
+          dmg=$(ls build/darwin-universal/gogopdf-*.dmg)
+          mount="$RUNNER_TEMP/dmg"
+          mkdir -p "$mount"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" -quiet || true' EXIT
+          app="$mount/GoGoPDF.app"
+          test -x "$app/Contents/MacOS/GoGoPDF"
+          test -x "$app/Contents/Resources/pdfium-worker"
+          test -f "$app/Contents/Resources/libpdfium.dylib"
+          test -f "$app/Contents/Resources/pdfium/licenses/pdfium.txt"
+          test -f "$app/Contents/Resources/LICENSE"
+          # The app and both helpers are universal binaries, and the worker
+          # finds the library in Contents/Resources beside it. The outputs are
+          # read from files so grep -q cannot cut a still-running command off.
+          lipo -archs "$app/Contents/Resources/pdfium-worker" > "$RUNNER_TEMP/worker-archs.txt"
+          grep -q x86_64 "$RUNNER_TEMP/worker-archs.txt"
+          grep -q arm64 "$RUNNER_TEMP/worker-archs.txt"
+          lipo -archs "$app/Contents/Resources/libpdfium.dylib" > "$RUNNER_TEMP/pdfium-archs.txt"
+          grep -q x86_64 "$RUNNER_TEMP/pdfium-archs.txt"
+          grep -q arm64 "$RUNNER_TEMP/pdfium-archs.txt"
+          otool -l "$app/Contents/Resources/pdfium-worker" > "$RUNNER_TEMP/worker-load-commands.txt"
+          grep -q '@loader_path' "$RUNNER_TEMP/worker-load-commands.txt"
+          codesign --verify --deep --strict "$app"
+          # The app's worker starts with the library beside it.
+          GOGOPDF_REQUIRE_INTEGRATION=1 \
+            GOGOPDF_PDFIUM_WORKER="$app/Contents/Resources/pdfium-worker" \
+            go test -count=1 ./pdf -run '^TestPasswordRetryAndExtractionPermissions$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-packages
+          path: build/darwin-universal/
+          if-no-files-found: error
+
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache: true
+      - name: Install MinGW-w64, NSIS and llvm-mingw
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 nsis p7zip-full xz-utils
+          # llvm-mingw is the aarch64-w64-mingw32-clang toolchain that
+          # scripts/build-windows.sh builds the arm64 worker with.
+          curl -fsSL -o "$RUNNER_TEMP/llvm-mingw.tar.xz" \
+            "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          echo "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be  $RUNNER_TEMP/llvm-mingw.tar.xz" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/llvm-mingw"
+          tar -xJf "$RUNNER_TEMP/llvm-mingw.tar.xz" -C "$RUNNER_TEMP/llvm-mingw" --strip-components=1
+          echo "$RUNNER_TEMP/llvm-mingw/bin" >> "$GITHUB_PATH"
+      - name: Build the Windows packages
+        env:
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: bash scripts/build-windows.sh amd64 arm64
+      - name: Verify the Windows packages
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            dir="build/windows-$arch"
+            setup=$(ls "$dir"/gogopdf-setup-*-"$arch".exe)
+            test -f "$dir/GoGoPDF.exe"
+            test -f "$dir/pdfium-worker.exe"
+            test -f "$dir/pdfium.dll"
+            test -f "$dir/pdfium/licenses/pdfium.txt"
+            test -f "$dir/LICENSE"
+            file "$dir/GoGoPDF.exe" > "$RUNNER_TEMP/file-GoGoPDF-$arch.txt"
+            grep -q 'PE32+' "$RUNNER_TEMP/file-GoGoPDF-$arch.txt"
+            file "$dir/pdfium-worker.exe" > "$RUNNER_TEMP/file-worker-$arch.txt"
+            grep -q 'PE32+' "$RUNNER_TEMP/file-worker-$arch.txt"
+            unpacked="$RUNNER_TEMP/setup-$arch"
+            mkdir -p "$unpacked"
+            7z x -bd -o"$unpacked" "$setup" >/dev/null
+            test -f "$unpacked/GoGoPDF.exe"
+            test -f "$unpacked/pdfium-worker.exe"
+            test -f "$unpacked/pdfium.dll"
+            test -f "$unpacked/pdfium/licenses/pdfium.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: |
+            build/windows-amd64/
+            build/windows-arm64/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir release
+          find dist -type f \( \
+            -name '*-setup-*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' \
+            -o -name '*.tar.gz' -o -name '*.delta' -o -name 'update-*.json' \
+            -o -name 'install.sh' -o -name 'install.ps1' \
+          \) -exec cp {} release/ \;
+          (cd release && sha256sum * > SHA256SUMS)
+          tag="$GITHUB_REF_NAME"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --draft --title "$tag" --generate-notes
+          fi
+          gh release upload "$tag" --clobber release/*

@@ -1,0 +1,29 @@
+{
+  "name": "GoGoPDF",
+  "identifier": "com.gogopdf.viewer",
+  "version": "0.1.0",
+  "license": "MIT",
+  "copyright": "Copyright © 2026 GoGoPDF contributors",
+  "main": "./app",
+  "out": "build",
+  "i18n": { "dir": "locales", "source": "en" },
+  "icon": "app/appicon.png",
+  "resources": ["LICENSE", "third_party/pdfium"],
+  "fileAssociations": [
+    { "ext": ["pdf"], "name": "PDF Document", "mimeType": "application/pdf", "role": "Viewer" }
+  ],
+  "macos": { "minimumSystemVersion": "13.0" },
+  "linux": {
+    "webview": false,
+    "maintainer": "GoGoPDF contributors",
+    "comment": "Read-only PDF viewer",
+    "categories": ["Office", "Graphics"],
+    "command": "gogopdf",
+    "formats": ["deb", "rpm", "pkgbuild"]
+  },
+  "windows": { "installerInclude": "packaging/windows/installer.nsh" },
+  "updates": {
+    "publicKey": "GR6a5HO81sYAyIgLRkmijfTX6KiHP2zdF7/qAsU3Qqs=",
+    "github": "RungePei/GoGoPDF"
+  }
+}
