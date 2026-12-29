@@ -1,0 +1,33 @@
+# Build outputs
+/build/
+/.mygo/
+*.test
+coverage.out
+coverage.html
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local PDFium SDK / downloads
+/.pdfium/
+/resources/*/pdfium/
+/resources/*/.pdfium-*
+
+# Local workbench notes and toolchains; agent skill directories stay local
+/.workbuddy/
+/.tools/
+/.claude/
+/.agents/
+
+# Update signing keys and other secrets
+*.key
+
+# pdfium-worker and its PDFium library, which the build scripts stage per
+# platform under resources/<goos>-<goarch>/ for `go tool mygo build`
+/resources/*/pdfium-worker
+/resources/*/pdfium-worker.exe
+/resources/*/pdfium.dll
+/resources/*/libpdfium.so
+/resources/*/libpdfium.dylib
