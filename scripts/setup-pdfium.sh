@@ -123,11 +123,12 @@ if [ ! -f "$archive" ]; then
     "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/$version/$asset"
 fi
 
-# macOS ships Perl's shasum rather than GNU sha256sum.
-if command -v sha256sum >/dev/null 2>&1; then
-  echo "$sha256  $archive" | sha256sum --check --status
+# macOS ships a BSD sha256sum that lacks GNU's --check/--status options;
+# use Perl's shasum there and GNU coreutils elsewhere.
+if [ "$(uname -s)" = Darwin ]; then
+  echo "$sha256  $archive" | shasum -a 256 -c -s
 else
-  echo "$sha256  $archive" | shasum -a 256 --check --status
+  echo "$sha256  $archive" | sha256sum --check --status
 fi
 tar -xzf "$archive" -C "$dest"
 rm -f "$archive"
