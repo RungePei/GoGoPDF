@@ -6,6 +6,23 @@ All notable changes to GoGoPDF are documented here. The format follows
 version are the `CHANGELOG.md` section of that version; the update window
 shows them.
 
+## [0.1.1]
+
+### Fixed
+
+- Build `pdfium-worker` with the Windows GUI subsystem so it no longer opens
+  a console window when the app starts it.
+- Verify the signed `SHA256SUMS` (`SHA256SUMS.sig`) and prefer signed update
+  manifest notes before launching an update, and bound update check, response
+  header and download timeouts.
+- Use the accent style for the update window's Close button when no update
+  action is offered.
+
+### Changed
+
+- Release builds sign `SHA256SUMS` and take draft release notes from the
+  matching `CHANGELOG.md` section.
+
 ## [0.1.0]
 
 ### Added
@@ -27,4 +44,5 @@ shows them.
 - Install packages for Linux (`.deb`, `.rpm`, `PKGBUILD`, archive), Windows
   (NSIS setup) and macOS (universal `.app` in a `.dmg`).
 
+[0.1.1]: https://github.com/RungePei/GoGoPDF/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RungePei/GoGoPDF/releases/tag/v0.1.0
