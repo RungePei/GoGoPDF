@@ -60,8 +60,9 @@ arm64 和 amd64 两个 worker，带 `-Wl,-rpath,@loader_path` 链接，使 worke
 [`.github/workflows/package.yml`](../../.github/workflows/package.yml) 在 Linux、macOS 和
 Windows 运行器上构建并检查所有安装包：验证包内布局、worker 的 rpath、macOS 通用二进制及
 其签名，并用包内的 worker 运行 PDFium 集成测试。推送 `v*` 标签时，它会把安装包和合并的
-`SHA256SUMS` 上传到 GitHub 草稿发布；设置了 `MYGO_UPDATER_PRIVATE_KEY` 密钥时，构建还会
-生成已签名的更新文件并一并上传。
+`SHA256SUMS` 以及用 `MYGO_UPDATER_PRIVATE_KEY` 签名的 `SHA256SUMS.sig` 上传到 GitHub 草稿发布；
+设置该密钥时，构建还会生成已签名的更新文件并一并上传。发布说明取自该版本的 `CHANGELOG.md`
+章节。
 
 应用图标是 `app/appicon.png`，由 [`mygo.json`](../../mygo.json) 的 `icon` 声明，并由
 `app/appicon.go` 内嵌供标签条使用，是正方形 1024×1024 PNG。MyGo 据此生成 Windows `.ico`、
@@ -136,11 +137,13 @@ MYGO_UPDATER_PRIVATE_KEY="$(cat path/to/mygo-update.key)" go tool mygo build -up
 ```
 
 发布草稿后，已安装的应用就会检查它。标签取 `v` 加版本号，如 `version` 为 `0.2.0` 时用
-`v0.2.0`，并把发布说明写成 `CHANGELOG.md` 中该版本的一节，更新窗口会展示它。检查不带凭据
-读取发布，因此仓库在更新发布后应公开；环境中的 `GH_TOKEN` 或 `GITHUB_TOKEN` 可在开发期间
-读取私有仓库。推送 `v*` 标签时，`Packages` 工作流会带上 `MYGO_UPDATER_PRIVATE_KEY` 构建并
-上传草稿发布；草稿说明由 GitHub 生成，发布前请替换为 `CHANGELOG.md` 中该版本的一节。仓库
-私有时请带令牌验证更新窗口，公开后再从安装包验证。
+`v0.2.0`，并在 `CHANGELOG.md` 中写好该版本的一节：`Packages` 工作流会把它作为发布说明，
+更新窗口则展示已签名的平台更新清单中的说明。工作流还会通过
+[`scripts/sign-checksums.go`](../../scripts/sign-checksums.go) 用 `MYGO_UPDATER_PRIVATE_KEY`
+对 `SHA256SUMS` 签名并上传 `SHA256SUMS.sig`，已安装的应用在安装前会验证它；只有两个文件都
+齐全时才可发布。检查不带凭据读取发布，因此仓库在更新发布后应公开；环境中的 `GH_TOKEN` 或
+`GITHUB_TOKEN` 可在开发期间读取私有仓库。仓库私有时请带令牌验证更新窗口，公开后再从安装包
+验证。
 
 ## 更新 PDFium 资源
 

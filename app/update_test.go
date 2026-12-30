@@ -2,11 +2,19 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -61,16 +69,23 @@ func TestParseProxyURL(t *testing.T) {
 // manual choice with nothing typed yet, and the typed address alone for a
 // manual one that parses.
 func TestUpdateProxyClient(t *testing.T) {
-	if client, err := updateProxyClient(updateProxySystem, ""); err != nil || client == nil {
+	client, err := updateProxyClient(updateProxySystem, "")
+	if err != nil || client == nil {
 		t.Fatalf("updateProxyClient(system) = (%v, %v), want a client", client, err)
 	}
-	client, err := updateProxyClient(updateProxyManual, "http://127.0.0.1:7890")
+	if client.Timeout != updateRequestTimeout {
+		t.Errorf("system client timeout = %v, want %v", client.Timeout, updateRequestTimeout)
+	}
+	manual, err := updateProxyClient(updateProxyManual, "http://127.0.0.1:7890")
 	if err != nil {
 		t.Fatalf("updateProxyClient(manual) = %v", err)
 	}
-	transport, ok := client.Transport.(*http.Transport)
+	transport, ok := manual.Transport.(*http.Transport)
 	if !ok {
-		t.Fatalf("client transport = %T, want *http.Transport", client.Transport)
+		t.Fatalf("client transport = %T, want *http.Transport", manual.Transport)
+	}
+	if transport.ResponseHeaderTimeout != updateHeaderTimeout {
+		t.Errorf("response header timeout = %v, want %v", transport.ResponseHeaderTimeout, updateHeaderTimeout)
 	}
 	got, err := transport.Proxy(&http.Request{URL: mustURL(t, "https://api.github.com/")})
 	if err != nil || got == nil || got.Host != "127.0.0.1:7890" {
@@ -78,6 +93,31 @@ func TestUpdateProxyClient(t *testing.T) {
 	}
 	if _, err := updateProxyClient(updateProxyManual, "not a proxy"); err == nil {
 		t.Error("updateProxyClient took an address that does not parse")
+	}
+}
+
+// clientWithTimeout derives a client with a different overall timeout while
+// keeping the active client's transport, so checks and downloads use the same
+// proxy settings with different stalls limits.
+func TestClientWithTimeout(t *testing.T) {
+	previous := updateClient.Load()
+	defer updateClient.Store(previous)
+	base, err := updateProxyClient(updateProxyManual, "http://127.0.0.1:7890")
+	if err != nil {
+		t.Fatal(err)
+	}
+	updateClient.Store(base)
+	check := clientWithTimeout(updateRequestTimeout)
+	download := clientWithTimeout(updateDownloadTimeout)
+	if check.Transport != base.Transport || download.Transport != base.Transport {
+		t.Error("derived clients did not keep the active transport")
+	}
+	if check.Timeout != updateRequestTimeout || download.Timeout != updateDownloadTimeout {
+		t.Errorf("derived timeouts = (%v, %v), want (%v, %v)", check.Timeout, download.Timeout, updateRequestTimeout, updateDownloadTimeout)
+	}
+	base.Timeout = 0
+	if clientWithTimeout(updateRequestTimeout).Timeout != updateRequestTimeout {
+		t.Error("clientWithTimeout did not set the timeout on a client without one")
 	}
 }
 
@@ -372,23 +412,58 @@ func TestInstallerLaunch(t *testing.T) {
 	}
 }
 
+// testDigest returns the hex SHA-256 digest of content for test assets.
+func testDigest(content string) string {
+	sum := sha256.Sum256([]byte(content))
+	return hex.EncodeToString(sum[:])
+}
+
+// testKeyPair makes an Ed25519 key pair for signed update fixtures.
+func testKeyPair(t *testing.T) (ed25519.PublicKey, ed25519.PrivateKey) {
+	t.Helper()
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pub, priv
+}
+
+// testChecksumsSignature signs a checksums file for a test release.
+func testChecksumsSignature(key ed25519.PrivateKey, version string, sums []byte) string {
+	digest := sha256.Sum256(sums)
+	return base64.StdEncoding.EncodeToString(ed25519.Sign(key, checksumsStatement(version, digest[:])))
+}
+
+// withPlainUpdateClient isolates test HTTP requests from the system proxy.
+func withPlainUpdateClient(t *testing.T) {
+	t.Helper()
+	previous := updateClient.Load()
+	updateClient.Store(&http.Client{})
+	t.Cleanup(func() { updateClient.Store(previous) })
+}
+
 // fetchInstaller downloads the package to the updates folder, reports its
-// progress and returns the file it wrote.
+// progress, verifies its signed checksum and returns the file it wrote.
 func TestFetchInstaller(t *testing.T) {
+	withPlainUpdateClient(t)
 	content := strings.Repeat("installer", 1000)
+	asset := releaseAsset{
+		Name: "gogopdf-setup-test.exe", URL: "", Size: int64(len(content)), SHA256: testDigest(content),
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(content))
 	}))
 	defer server.Close()
+	asset.URL = server.URL
 
 	var lastDone, lastTotal int64
-	path, err := fetchInstaller(context.Background(), releaseAsset{Name: "gogopdf-setup-test.exe", URL: server.URL, Size: int64(len(content))},
+	path, err := fetchInstaller(context.Background(), asset,
 		func(done, total int64) { lastDone, lastTotal = done, total })
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer os.Remove(path)
-	if filepath.Base(path) != "gogopdf-setup-test.exe" {
+	if filepath.Base(path) != asset.Name {
 		t.Errorf("downloaded file = %q, want the asset's name", filepath.Base(path))
 	}
 	written, err := os.ReadFile(path)
@@ -402,8 +477,222 @@ func TestFetchInstaller(t *testing.T) {
 		t.Errorf("progress = %d of %d, want the whole package", lastDone, lastTotal)
 	}
 	// A second download takes the file that is already there.
-	if again, err := fetchInstaller(context.Background(), releaseAsset{Name: "gogopdf-setup-test.exe", URL: server.URL, Size: int64(len(content))}, nil); err != nil || again != path {
+	if again, err := fetchInstaller(context.Background(), asset, nil); err != nil || again != path {
 		t.Errorf("second fetch = (%q, %v), want the file already there", again, err)
+	}
+	// A corrupted cached file of the right size is replaced, not reused.
+	if err := os.WriteFile(path, []byte(strings.Repeat("corrupted", 1000)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := fetchInstaller(context.Background(), asset, nil); err != nil || again != path {
+		t.Errorf("fetch after a corrupted cache = (%q, %v), want a fresh download", again, err)
+	}
+	// A download whose bytes do not match the signed digest is refused and
+	// the partial file is removed.
+	bad := asset
+	bad.SHA256 = testDigest("something else")
+	if _, err := fetchInstaller(context.Background(), bad, nil); err == nil {
+		t.Error("fetchInstaller accepted a package that does not match its signed checksum")
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("a rejected download left %q behind", path)
+	}
+	// An asset without a signed checksum is never accepted.
+	unsigned := asset
+	unsigned.SHA256 = ""
+	if _, err := fetchInstaller(context.Background(), unsigned, nil); err == nil {
+		t.Error("fetchInstaller accepted a package without a signed checksum")
+	}
+}
+
+// verifySignedChecksums accepts only the checksums file signed for the exact
+// release version with the app's key.
+func TestVerifySignedChecksums(t *testing.T) {
+	key, priv := testKeyPair(t)
+	other, _ := testKeyPair(t)
+	sums := []byte(strings.Repeat("a", 64) + "  gogopdf-setup-0.2.0-amd64.exe\n")
+	sig := testChecksumsSignature(priv, "0.2.0", sums)
+	got, err := verifySignedChecksums("0.2.0", sums, []byte(sig), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["gogopdf-setup-0.2.0-amd64.exe"] != strings.Repeat("a", 64) {
+		t.Errorf("parsed checksums = %v, want the installer's digest", got)
+	}
+	if _, err := verifySignedChecksums("0.3.0", sums, []byte(sig), key); err == nil {
+		t.Error("verifySignedChecksums accepted a signature from another version")
+	}
+	if _, err := verifySignedChecksums("0.2.0", append(sums, ' '), []byte(sig), key); err == nil {
+		t.Error("verifySignedChecksums accepted modified checksums")
+	}
+	if _, err := verifySignedChecksums("0.2.0", sums, []byte(sig), other); err == nil {
+		t.Error("verifySignedChecksums accepted another key's signature")
+	}
+	if _, err := verifySignedChecksums("0.2.0", sums, []byte("not base64!"), key); err == nil {
+		t.Error("verifySignedChecksums accepted a malformed signature")
+	}
+	for _, bad := range []string{
+		"no digest here\n",
+		"short  file.exe\n",
+		strings.Repeat("z", 64) + "  file.exe\n",
+	} {
+		badSig := testChecksumsSignature(priv, "0.2.0", []byte(bad))
+		if _, err := verifySignedChecksums("0.2.0", []byte(bad), []byte(badSig), key); err == nil {
+			t.Errorf("verifySignedChecksums accepted malformed checksums %q", bad)
+		}
+	}
+}
+
+// The CI signing helper must produce a signature that the app accepts, so
+// the statement format of the two cannot drift apart.
+func TestSignChecksumsScript(t *testing.T) {
+	pub, priv := testKeyPair(t)
+	dir := t.TempDir()
+	sumsPath := filepath.Join(dir, "SHA256SUMS")
+	sigPath := filepath.Join(dir, "SHA256SUMS.sig")
+	sums := []byte(strings.Repeat("a", 64) + "  gogopdf-setup-0.2.0-amd64.exe\n")
+	if err := os.WriteFile(sumsPath, sums, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("go", "run", filepath.Join("..", "scripts", "sign-checksums.go"), "v0.2.0", sumsPath, sigPath)
+	cmd.Env = append(os.Environ(), "MYGO_UPDATER_PRIVATE_KEY="+base64.StdEncoding.EncodeToString(priv))
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("sign-checksums.go: %v: %s", err, out)
+	}
+	sig, err := os.ReadFile(sigPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := verifySignedChecksums("0.2.0", sums, sig, pub)
+	if err != nil {
+		t.Fatalf("verifySignedChecksums(script output) = %v", err)
+	}
+	if got["gogopdf-setup-0.2.0-amd64.exe"] != strings.Repeat("a", 64) {
+		t.Errorf("parsed checksums = %v, want the installer's digest", got)
+	}
+}
+
+// updatePublicKey and the source repository must match mygo.json, so the key
+// compiled into the app signs the same releases CI publishes.
+func TestUpdatePublicKeyMatchesConfig(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "mygo.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct {
+		Identifier string `json:"identifier"`
+		Updates    struct {
+			PublicKey string `json:"publicKey"`
+			Github    string `json:"github"`
+		} `json:"updates"`
+	}
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(config.Updates.PublicKey) != updatePublicKey {
+		t.Error("updatePublicKey does not match updates.publicKey in mygo.json")
+	}
+	if config.Identifier != updateManifestApp {
+		t.Errorf("updateManifestApp = %q, want %q from mygo.json", updateManifestApp, config.Identifier)
+	}
+	if config.Updates.Github != updateSourceRepo {
+		t.Errorf("updateSourceRepo = %q, want %q", updateSourceRepo, config.Updates.Github)
+	}
+	if _, err := updatePublicKeyBytes(); err != nil {
+		t.Errorf("updatePublicKeyBytes() = %v", err)
+	}
+}
+
+// verifyReleaseAssets authenticates the checksums and prefers the signed
+// platform manifest's notes over GitHub's generated release body.
+func TestVerifyReleaseAssets(t *testing.T) {
+	withPlainUpdateClient(t)
+	previousTarget := installerTarget
+	installerTarget = func() (string, string, string) { return "windows", "amd64", "" }
+	defer func() { installerTarget = previousTarget }()
+
+	_, priv := testKeyPair(t)
+	content := "installer-payload"
+	archive := "gogopdf-0.2.0-windows-amd64.tar.gz"
+	setup := "gogopdf-setup-0.2.0-amd64.exe"
+	sums := fmt.Sprintf("%s  %s\n%s  %s\n", testDigest(content), archive, testDigest(content), setup)
+	signature := testChecksumsSignature(priv, "0.2.0", []byte(sums))
+	manifest := struct {
+		Version    string `json:"version"`
+		Notes      string `json:"notes"`
+		URL        string `json:"url"`
+		Signature2 string `json:"signature2"`
+	}{
+		Version: "0.2.0",
+		Notes:   "### Added\n\n- Signed updates",
+		URL:     "https://example.com/" + archive,
+	}
+	archiveDigest, _ := hex.DecodeString(testDigest(content))
+	statement := fileStatement(updateManifestApp, "archive", "windows-amd64", "0.2.0", "", archiveDigest)
+	manifest.Signature2 = base64.StdEncoding.EncodeToString(ed25519.Sign(priv, statement))
+	manifestJSON, err := json.Marshal(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	responses := map[string]string{
+		"/" + updateChecksumsAsset:   sums,
+		"/" + updateSignatureAsset:   signature,
+		"/update-windows-amd64.json": string(manifestJSON),
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, ok := responses[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(body))
+	}))
+	defer server.Close()
+	rel := &releaseInfo{
+		Version: "0.2.0",
+		Notes:   "**Full Changelog**: generated by GitHub",
+		Assets: []releaseAsset{
+			{Name: setup, URL: server.URL + "/setup.exe"},
+			{Name: updateChecksumsAsset, URL: server.URL + "/" + updateChecksumsAsset},
+			{Name: updateSignatureAsset, URL: server.URL + "/" + updateSignatureAsset},
+			{Name: "update-windows-amd64.json", URL: server.URL + "/update-windows-amd64.json"},
+		},
+	}
+	// The app's public key is fixed; use a test server signature made with
+	// the matching private key by replacing the verification key hook.
+	previousKey := updatePublicKey
+	updatePublicKey = base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey))
+	defer func() { updatePublicKey = previousKey }()
+
+	if err := verifyReleaseAssets(context.Background(), rel); err != nil {
+		t.Fatal(err)
+	}
+	if rel.Assets[0].SHA256 != testDigest(content) {
+		t.Errorf("installer digest = %q, want %q", rel.Assets[0].SHA256, testDigest(content))
+	}
+	if rel.Notes != manifest.Notes {
+		t.Errorf("notes = %q, want the signed manifest's notes", rel.Notes)
+	}
+
+	// A manifest with a bad signature falls back to the release body without
+	// invalidating the signed checksums.
+	responses["/update-windows-amd64.json"] = strings.Replace(string(manifestJSON), manifest.Signature2, base64.StdEncoding.EncodeToString(make([]byte, 64)), 1)
+	rel.Notes = "**Full Changelog**: generated by GitHub"
+	if err := verifyReleaseAssets(context.Background(), rel); err != nil {
+		t.Fatal(err)
+	}
+	if rel.Notes != "**Full Changelog**: generated by GitHub" {
+		t.Errorf("notes = %q, want the release body after an unsigned manifest", rel.Notes)
+	}
+
+	// Without a valid signature over SHA256SUMS, the release is refused.
+	responses["/"+updateSignatureAsset] = base64.StdEncoding.EncodeToString(make([]byte, 64))
+	if err := verifyReleaseAssets(context.Background(), rel); err == nil {
+		t.Error("verifyReleaseAssets accepted an unsigned checksums file")
+	}
+	delete(responses, "/"+updateSignatureAsset)
+	if err := verifyReleaseAssets(context.Background(), rel); err == nil {
+		t.Error("verifyReleaseAssets accepted a release without SHA256SUMS.sig")
 	}
 }
 
@@ -640,5 +929,119 @@ func TestSettingsProxyAddressValidates(t *testing.T) {
 	}
 	if tt.HasText(locales.UpdateProxyAddress()) {
 		t.Error("the proxy address field stays after the choice returns to the system")
+	}
+}
+
+// applyCheck restores a previously downloaded install package only while
+// its signed checksum still matches; a tampered file is removed and the
+// install button is not shown.
+func TestApplyCheckRestoresVerifiedDownload(t *testing.T) {
+	d := newDemo()
+	previousVersion, previousLast, previousDownload := currentVersion, rememberUpdateLastCheck, savedUpdateDownload
+	currentVersion = func() string { return "0.1.0" }
+	rememberUpdateLastCheck = func(time.Time) {}
+	defer func() {
+		currentVersion, rememberUpdateLastCheck, savedUpdateDownload = previousVersion, previousLast, previousDownload
+	}()
+
+	content := "signed-installer"
+	path := filepath.Join(t.TempDir(), "gogopdf-setup-0.2.0-amd64.exe")
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	savedUpdateDownload = func() (string, string) { return "0.2.0", path }
+	rel := &releaseInfo{
+		Version: "0.2.0",
+		Assets: []releaseAsset{{
+			Name:   "gogopdf-setup-0.2.0-amd64.exe",
+			URL:    "https://example.com/setup.exe",
+			Size:   int64(len(content)),
+			SHA256: testDigest(content),
+		}},
+	}
+	d.applyCheck(rel, nil)
+	if got := d.updatePhase.Peek(); got != updatePhaseDownloaded || d.updateFile != path {
+		t.Fatalf("verified download = (phase %d, %q), want downloaded %q", got, d.updateFile, path)
+	}
+
+	d.updatePhase.Set(updatePhaseIdle)
+	d.updateFile = ""
+	if err := os.WriteFile(path, []byte("tampered-installer"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d.applyCheck(rel, nil)
+	if got := d.updatePhase.Peek(); got != updatePhaseIdle || d.updateFile != "" {
+		t.Errorf("tampered download = (phase %d, %q), want idle with no file", got, d.updateFile)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("a tampered cached download was left at %q", path)
+	}
+}
+
+// checkLatestRelease verifies signed checksums only when the release can be
+// offered as an update, so the same version on an unsigned older release
+// still reads as up to date.
+func TestCheckLatestReleaseVerifiesOnlyNewer(t *testing.T) {
+	withPlainUpdateClient(t)
+	previousFind, previousVersion := findLatestRelease, currentVersion
+	previousTarget, previousKey := installerTarget, updatePublicKey
+	_, priv := testKeyPair(t)
+	updatePublicKey = base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey))
+	installerTarget = func() (string, string, string) { return "windows", "amd64", "" }
+	currentVersion = func() string { return "0.1.0" }
+	defer func() {
+		findLatestRelease, currentVersion, installerTarget, updatePublicKey = previousFind, previousVersion, previousTarget, previousKey
+	}()
+
+	sums := []byte(strings.Repeat("a", 64) + "  gogopdf-setup-0.2.0-amd64.exe\n")
+	signature := testChecksumsSignature(priv, "0.2.0", sums)
+	responses := map[string]string{
+		"/" + updateChecksumsAsset: string(sums),
+		"/" + updateSignatureAsset: signature,
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, ok := responses[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(body))
+	}))
+	defer server.Close()
+
+	findLatestRelease = func(context.Context) (*releaseInfo, error) {
+		return &releaseInfo{
+			Version: "0.1.0",
+			Assets: []releaseAsset{
+				{Name: updateChecksumsAsset, URL: server.URL + "/" + updateChecksumsAsset},
+				{Name: updateSignatureAsset, URL: server.URL + "/" + updateSignatureAsset},
+			},
+		}, nil
+	}
+	delete(responses, "/"+updateSignatureAsset)
+	if rel, err := checkLatestRelease(context.Background()); err != nil || rel.Version != "0.1.0" {
+		t.Errorf("same-version check = (%+v, %v), want up to date without verification", rel, err)
+	}
+
+	findLatestRelease = func(context.Context) (*releaseInfo, error) {
+		return &releaseInfo{
+			Version: "0.2.0",
+			Assets: []releaseAsset{
+				{Name: "gogopdf-setup-0.2.0-amd64.exe", URL: server.URL + "/setup.exe"},
+				{Name: updateChecksumsAsset, URL: server.URL + "/" + updateChecksumsAsset},
+				{Name: updateSignatureAsset, URL: server.URL + "/" + updateSignatureAsset},
+			},
+		}, nil
+	}
+	if _, err := checkLatestRelease(context.Background()); err == nil {
+		t.Error("checkLatestRelease offered a newer release without SHA256SUMS.sig")
+	}
+	responses["/"+updateSignatureAsset] = signature
+	rel, err := checkLatestRelease(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rel.Assets[0].SHA256 != strings.Repeat("a", 64) {
+		t.Errorf("installer digest = %q, want the signed checksum", rel.Assets[0].SHA256)
 	}
 }

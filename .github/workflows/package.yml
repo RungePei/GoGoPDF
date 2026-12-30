@@ -193,6 +193,7 @@ jobs:
       - name: Publish the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           mkdir release
@@ -202,8 +203,25 @@ jobs:
             -o -name 'install.sh' -o -name 'install.ps1' \
           \) -exec cp {} release/ \;
           (cd release && sha256sum * > SHA256SUMS)
+          version="${GITHUB_REF_NAME#v}"
+          go run scripts/sign-checksums.go "$version" release/SHA256SUMS release/SHA256SUMS.sig
+          awk -v ver="$version" '
+            /^## \[/ {
+              if (in_section) exit
+              line = $0
+              gsub(/[][]/, "", line)
+              if (line == "## " ver) in_section = 1
+              next
+            }
+            in_section && /^\[.*\]:/ { exit }
+            in_section { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           tag="$GITHUB_REF_NAME"
+          notes_args=(--generate-notes)
+          if [ -s "$RUNNER_TEMP/release-notes.md" ]; then
+            notes_args=(--notes-file "$RUNNER_TEMP/release-notes.md")
+          fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --draft --title "$tag" --generate-notes
+            gh release create "$tag" --draft --title "$tag" "${notes_args[@]}"
           fi
           gh release upload "$tag" --clobber release/*

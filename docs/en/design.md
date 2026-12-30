@@ -571,6 +571,20 @@ credentials, so a repository of updates an installed app checks is public;
 `GH_TOKEN` or `GITHUB_TOKEN` in the environment raises the API's rate limit
 and reads a private one while the app is in development.
 
+A check authenticates a release before offering it. The `Packages` workflow
+signs `SHA256SUMS` with the Ed25519 key of `updates.publicKey` in
+[`mygo.json`](../../mygo.json) and uploads `SHA256SUMS.sig` beside it. The
+signature binds the checksums' SHA-256 digest to the release version; the app
+verifies it before attaching each asset's signed digest, and refuses any
+release that has no valid signature or no checksum for the chosen installer.
+`fetchInstaller` hashes the bytes as it downloads, checks cached files against
+the same digest, and deletes a file that does not match, so an unsigned or
+tampered package is never launched. The update window shows the notes of the
+signed platform update manifest (`update-<target>.json`) where available and
+falls back to GitHub's release body otherwise. Check requests time out after
+30 seconds and downloads after 10 minutes, with a 30-second response-header
+timeout, so a stalled connection cannot hold a check open indefinitely.
+
 The package a check offers is the one the release built for the running
 system and architecture: `gogopdf-setup-<version>-<arch>.exe` on Windows,
 the universal `.dmg` on macOS and, on Linux, the `.deb` or `.rpm` package of

@@ -2,6 +2,10 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,9 +14,11 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -58,6 +64,33 @@ const (
 	updateSourcePage = "https://github.com/" + updateSourceRepo + "/releases/latest"
 )
 
+// updatePublicKey is the base64 Ed25519 public key of updates.publicKey in
+// mygo.json. The CI release job signs SHA256SUMS with the matching private
+// key, and a check verifies that signature before offering an install package.
+// Tests replace it with a generated key to exercise the signature checks.
+var updatePublicKey = "GR6a5HO81sYAyIgLRkmijfTX6KiHP2zdF7/qAsU3Qqs="
+
+// updateManifestApp is the identifier of mygo.json, which MyGo signs into
+// the archive's update file statement.
+const updateManifestApp = "com.gogopdf.viewer"
+
+// The names of the signed checksums and its signature among the release's
+// assets. The CI release job uploads both beside the install packages.
+const (
+	updateChecksumsAsset = "SHA256SUMS"
+	updateSignatureAsset = "SHA256SUMS.sig"
+)
+
+// The timeouts of update requests: checks and verification assets are small
+// and finish quickly, while an install package may take longer on a slow
+// connection. ResponseHeaderTimeout bounds a stalled connection in both.
+const (
+	updateRequestTimeout  = 30 * time.Second
+	updateDownloadTimeout = 10 * time.Minute
+	updateHeaderTimeout   = 30 * time.Second
+	updateManifestLimit   = 1 << 20
+)
+
 // The stored names of the check strategies and proxy choices. The names, not
 // the indexes, are what the preferences keep, so a later reorder of the
 // choices reads the stored ones right.
@@ -89,20 +122,22 @@ const (
 var currentVersion = mygo.App.Version
 
 // releaseAsset is one file a release carries: the install package the
-// download takes.
+// download takes, and its SHA-256 digest from the release's signed checksums.
 type releaseAsset struct {
-	Name string
-	URL  string
-	Size int64
+	Name   string
+	URL    string
+	Size   int64
+	SHA256 string
 }
 
 // releaseInfo is what a check reads from the update source: the newest
 // release's version, its release notes and the files it carries.
 type releaseInfo struct {
-	Version string
-	Notes   string
-	URL     string
-	Assets  []releaseAsset
+	Version   string
+	Notes     string
+	URL       string
+	Assets    []releaseAsset
+	Checksums map[string]string
 }
 
 // findLatestRelease reads the newest release of the update source. Tests
@@ -132,13 +167,30 @@ var applyUpdateClient = func(client *http.Client) {
 // starts; one under way keeps the client it began with.
 var updateClient atomic.Pointer[http.Client]
 
+// updateTransport is the shared system-proxy transport bounded by a
+// response-header timeout, so a stalled request does not hold the update
+// goroutine forever while requests still reuse connections.
+var updateTransport = sync.OnceValue(func() *http.Transport {
+	transport := netproxy.Transport().Clone()
+	transport.ResponseHeaderTimeout = updateHeaderTimeout
+	return transport
+})
+
 // httpClient is the client the next request uses: the one the proxy
 // settings ask for, or a plain one while none was applied yet.
 func httpClient() *http.Client {
 	if client := updateClient.Load(); client != nil {
 		return client
 	}
-	return &http.Client{Transport: netproxy.Transport()}
+	return &http.Client{Transport: updateTransport(), Timeout: updateRequestTimeout}
+}
+
+// clientWithTimeout copies the active client with the given overall timeout,
+// so checks and downloads share the proxy settings without sharing a timeout.
+func clientWithTimeout(timeout time.Duration) *http.Client {
+	client := *httpClient()
+	client.Timeout = timeout
+	return &client
 }
 
 // fetchLatestRelease reads the newest release of the update source from the
@@ -159,7 +211,7 @@ func fetchLatestRelease(ctx context.Context) (*releaseInfo, error) {
 	if token := githubToken(); token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
-	resp, err := httpClient().Do(req)
+	resp, err := clientWithTimeout(updateRequestTimeout).Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -168,6 +220,191 @@ func fetchLatestRelease(ctx context.Context) (*releaseInfo, error) {
 		return nil, fmt.Errorf("GET %s: %s", updateSourceURL, resp.Status)
 	}
 	return decodeRelease(resp.Body)
+}
+
+// releaseAssetByName finds an asset of rel by its exact file name.
+func releaseAssetByName(rel *releaseInfo, name string) (releaseAsset, bool) {
+	for _, asset := range rel.Assets {
+		if asset.Name == name {
+			return asset, true
+		}
+	}
+	return releaseAsset{}, false
+}
+
+// updateManifestTarget is the MyGo update manifest name for the running
+// system: MyGo publishes one universal manifest for macOS and one per
+// GOOS-GOARCH pair elsewhere.
+func updateManifestTarget(goos, goarch string) string {
+	if goos == "darwin" {
+		return "darwin-universal"
+	}
+	return goos + "-" + goarch
+}
+
+// fetchUpdateAsset reads a small release asset such as the checksums file,
+// its signature or the signed update manifest.
+func fetchUpdateAsset(ctx context.Context, asset releaseAsset) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.URL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "GoGoPDF")
+	if token := githubToken(); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	resp, err := clientWithTimeout(updateRequestTimeout).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("GET %s: %s", asset.URL, resp.Status)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, updateManifestLimit))
+}
+
+// updatePublicKeyBytes decodes the public key the app trusts for release
+// checksums and update manifests.
+func updatePublicKeyBytes() (ed25519.PublicKey, error) {
+	key, err := base64.StdEncoding.DecodeString(strings.TrimSpace(updatePublicKey))
+	if err != nil || len(key) != ed25519.PublicKeySize {
+		return nil, errors.New("invalid update public key")
+	}
+	return ed25519.PublicKey(key), nil
+}
+
+// checksumsStatement is the domain-separated message SHA256SUMS.sig signs:
+// binding the checksums' SHA-256 digest to the release version keeps a
+// signature from one release from authenticating another release's files.
+func checksumsStatement(version string, digest []byte) []byte {
+	return fmt.Appendf(nil, "gogopdf-update-checksums\nversion %s\nsha256 %x\n", version, digest)
+}
+
+// fileStatement is the MyGo update file statement of signature2, which binds
+// a signed archive's kind, target, version and digest. GoGoPDF reuses this
+// format to authenticate the notes of the release's update manifest.
+func fileStatement(app, kind, target, version, from string, digest []byte) []byte {
+	return fmt.Appendf(nil, "mygo-update-file-2\napp %s\nkind %s\ntarget %s\nversion %s\nfrom %s\nsha256 %x\n", app, kind, target, version, from, digest)
+}
+
+// parseChecksums reads a sha256sum-format file into a name-to-hex map.
+// Every non-empty line must be a full SHA-256 digest and a file name.
+func parseChecksums(data []byte) (map[string]string, error) {
+	sums := map[string]string{}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		digest, name, ok := strings.Cut(line, "  ")
+		if !ok {
+			digest, name, ok = strings.Cut(line, " *")
+		}
+		digest, name = strings.TrimSpace(digest), strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(name), "*"))
+		if !ok || len(digest) != sha256.Size*2 || name == "" {
+			return nil, fmt.Errorf("malformed checksums line %q", line)
+		}
+		if _, err := hex.DecodeString(digest); err != nil {
+			return nil, fmt.Errorf("malformed checksums digest %q", digest)
+		}
+		sums[name] = strings.ToLower(digest)
+	}
+	if len(sums) == 0 {
+		return nil, errors.New("the checksums file is empty")
+	}
+	return sums, nil
+}
+
+// verifySignedChecksums checks SHA256SUMS.sig with the app's public key and
+// parses the SHA256SUMS file it authenticates.
+func verifySignedChecksums(version string, sums, sig []byte, key ed25519.PublicKey) (map[string]string, error) {
+	digest := sha256.Sum256(sums)
+	signature, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(sig)))
+	if err != nil || !ed25519.Verify(key, checksumsStatement(version, digest[:]), signature) {
+		return nil, errors.New("the update checksums are not signed with the app's key")
+	}
+	return parseChecksums(sums)
+}
+
+// verifyReleaseAssets authenticates the release's checksums with the app's
+// public key, attaches each asset's signed digest, and prefers the notes of
+// the signed update manifest over GitHub's generated release body.
+func verifyReleaseAssets(ctx context.Context, rel *releaseInfo) error {
+	key, err := updatePublicKeyBytes()
+	if err != nil {
+		return err
+	}
+	sumsAsset, ok := releaseAssetByName(rel, updateChecksumsAsset)
+	if !ok {
+		return errors.New("the release has no " + updateChecksumsAsset)
+	}
+	sigAsset, ok := releaseAssetByName(rel, updateSignatureAsset)
+	if !ok {
+		return errors.New("the release has no " + updateSignatureAsset)
+	}
+	sums, err := fetchUpdateAsset(ctx, sumsAsset)
+	if err != nil {
+		return err
+	}
+	sig, err := fetchUpdateAsset(ctx, sigAsset)
+	if err != nil {
+		return err
+	}
+	checksums, err := verifySignedChecksums(rel.Version, sums, sig, key)
+	if err != nil {
+		return err
+	}
+	rel.Checksums = checksums
+	for i := range rel.Assets {
+		if digest, ok := checksums[rel.Assets[i].Name]; ok {
+			rel.Assets[i].SHA256 = digest
+		}
+	}
+	if notes, ok := signedManifestNotes(ctx, rel, checksums, key); ok {
+		rel.Notes = notes
+	}
+	return nil
+}
+
+// signedManifestNotes reads the update manifest for this platform, checks its
+// signature2 against the archive's signed digest, and returns its notes. A
+// release without a matching manifest keeps its GitHub release notes.
+func signedManifestNotes(ctx context.Context, rel *releaseInfo, checksums map[string]string, key ed25519.PublicKey) (string, bool) {
+	goos, goarch, _ := installerTarget()
+	name := "update-" + updateManifestTarget(goos, goarch) + ".json"
+	asset, ok := releaseAssetByName(rel, name)
+	if !ok {
+		return "", false
+	}
+	data, err := fetchUpdateAsset(ctx, asset)
+	if err != nil {
+		return "", false
+	}
+	var manifest struct {
+		Version    string `json:"version"`
+		Notes      string `json:"notes"`
+		URL        string `json:"url"`
+		Signature2 string `json:"signature2"`
+	}
+	if err := json.Unmarshal(data, &manifest); err != nil || manifest.Version != rel.Version || manifest.Notes == "" {
+		return "", false
+	}
+	archive := path.Base(manifest.URL)
+	digestHex, ok := checksums[archive]
+	if !ok {
+		return "", false
+	}
+	digest, err := hex.DecodeString(digestHex)
+	if err != nil {
+		return "", false
+	}
+	statement := fileStatement(updateManifestApp, "archive", updateManifestTarget(goos, goarch), manifest.Version, "", digest)
+	signature, err := base64.StdEncoding.DecodeString(strings.TrimSpace(manifest.Signature2))
+	if err != nil || !ed25519.Verify(key, statement, signature) {
+		return "", false
+	}
+	return manifest.Notes, true
 }
 
 // decodeRelease reads the release the GitHub API answers with: its tag,
@@ -367,10 +604,48 @@ func needsInstallScript(path string) bool {
 	return strings.HasSuffix(strings.ToLower(path), ".tar.gz")
 }
 
+// fileSHA256 returns the lower-case hex SHA-256 digest of the file at path.
+func fileSHA256(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	hasher := sha256.New()
+	if _, err := io.Copy(hasher, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(hasher.Sum(nil)), nil
+}
+
+// verifyInstallerDigest checks that the file at path matches asset's signed
+// SHA-256 digest. An asset without a digest is never accepted.
+func verifyInstallerDigest(path string, asset releaseAsset) error {
+	if len(asset.SHA256) != sha256.Size*2 {
+		return errors.New("the installer has no signed checksum")
+	}
+	if _, err := hex.DecodeString(asset.SHA256); err != nil {
+		return errors.New("the installer has a malformed checksum")
+	}
+	digest, err := fileSHA256(path)
+	if err != nil {
+		return err
+	}
+	if !strings.EqualFold(digest, asset.SHA256) {
+		return errors.New("the installer does not match its signed checksum")
+	}
+	return nil
+}
+
 // fetchInstaller downloads asset to the updates folder of the user's data,
 // reporting its progress in bytes, and returns the file's path. A file of
-// the same size that is already there stands for the download.
+// the same size that is already there and matches its signed checksum stands
+// for the download; a file that does not match is replaced. An asset without
+// a signed checksum is never downloaded or returned.
 func fetchInstaller(ctx context.Context, asset releaseAsset, progress func(done, total int64)) (string, error) {
+	if len(asset.SHA256) != sha256.Size*2 {
+		return "", errors.New("the installer has no signed checksum")
+	}
 	dir, err := mygo.App.Path(mygo.PathUserData)
 	if err != nil {
 		dir = os.TempDir()
@@ -381,17 +656,20 @@ func fetchInstaller(ctx context.Context, asset releaseAsset, progress func(done,
 	}
 	path := filepath.Join(dir, asset.Name)
 	if info, err := os.Stat(path); err == nil && info.Size() == asset.Size && asset.Size > 0 {
-		if progress != nil {
-			progress(asset.Size, asset.Size)
+		if verifyInstallerDigest(path, asset) == nil {
+			if progress != nil {
+				progress(asset.Size, asset.Size)
+			}
+			return path, nil
 		}
-		return path, nil
+		_ = os.Remove(path)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.URL, nil)
 	if err != nil {
 		return "", err
 	}
 	req.Header.Set("User-Agent", "GoGoPDF")
-	resp, err := httpClient().Do(req)
+	resp, err := clientWithTimeout(updateDownloadTimeout).Do(req)
 	if err != nil {
 		return "", err
 	}
@@ -403,7 +681,8 @@ func fetchInstaller(ctx context.Context, asset releaseAsset, progress func(done,
 	if err != nil {
 		return "", err
 	}
-	defer file.Close()
+	hasher := sha256.New()
+	writer := io.MultiWriter(file, hasher)
 	total := resp.ContentLength
 	if asset.Size > 0 {
 		total = asset.Size
@@ -413,7 +692,9 @@ func fetchInstaller(ctx context.Context, asset releaseAsset, progress func(done,
 	for {
 		n, readErr := resp.Body.Read(buf)
 		if n > 0 {
-			if _, writeErr := file.Write(buf[:n]); writeErr != nil {
+			if _, writeErr := writer.Write(buf[:n]); writeErr != nil {
+				_ = file.Close()
+				_ = os.Remove(path)
 				return "", writeErr
 			}
 			done += int64(n)
@@ -425,8 +706,19 @@ func fetchInstaller(ctx context.Context, asset releaseAsset, progress func(done,
 			if errors.Is(readErr, io.EOF) {
 				break
 			}
+			_ = file.Close()
+			_ = os.Remove(path)
 			return "", readErr
 		}
+	}
+	// Close before verifying so a rejected file can be removed on Windows.
+	if err := file.Close(); err != nil {
+		_ = os.Remove(path)
+		return "", err
+	}
+	if !strings.EqualFold(hex.EncodeToString(hasher.Sum(nil)), asset.SHA256) {
+		_ = os.Remove(path)
+		return "", errors.New("the installer does not match its signed checksum")
 	}
 	return path, nil
 }
@@ -503,8 +795,9 @@ func savedUpdateLastCheck() time.Time {
 }
 
 // savedUpdateDownload is the install package an earlier run downloaded: the
-// release's version and the file's path, empty while none is kept.
-func savedUpdateDownload() (version, path string) {
+// release's version and the file's path, empty while none is kept. Tests
+// replace it to observe cached downloads without writing preferences.
+var savedUpdateDownload = func() (version, path string) {
 	var stored struct {
 		Version string
 		Path    string
@@ -620,18 +913,18 @@ func (d *demo) applyUpdateProxy() {
 // typed address wins over the environment's and the system's answer alike.
 func updateProxyClient(mode int, raw string) (*http.Client, error) {
 	if mode != updateProxyManual {
-		return &http.Client{Transport: netproxy.Transport()}, nil
+		return &http.Client{Transport: updateTransport(), Timeout: updateRequestTimeout}, nil
 	}
 	if strings.TrimSpace(raw) == "" {
-		return &http.Client{Transport: netproxy.Transport()}, nil
+		return &http.Client{Transport: updateTransport(), Timeout: updateRequestTimeout}, nil
 	}
 	proxy, err := parseProxyURL(raw)
 	if err != nil {
 		return nil, err
 	}
-	transport := netproxy.Transport().Clone()
+	transport := updateTransport().Clone()
 	transport.Proxy = http.ProxyURL(proxy)
-	return &http.Client{Transport: transport}, nil
+	return &http.Client{Transport: transport, Timeout: updateRequestTimeout}, nil
 }
 
 // parseProxyURL checks that raw is a proxy address: a scheme Go's transport
@@ -722,6 +1015,20 @@ func (d *demo) stopUpdateCheck() {
 	}
 }
 
+// checkLatestRelease reads the newest release and verifies its signed
+// checksums only when it is newer than the running version, so an older
+// client still reports up to date on a release published before signing.
+func checkLatestRelease(ctx context.Context) (*releaseInfo, error) {
+	rel, err := findLatestRelease(ctx)
+	if err != nil || rel == nil {
+		return rel, err
+	}
+	if mygo.CompareUpdateVersions(currentVersion(), rel.Version) >= 0 {
+		return rel, nil
+	}
+	return rel, verifyReleaseAssets(ctx, rel)
+}
+
 // runUpdateCheck runs one check off the window thread and applies its
 // outcome on the window thread. A scheduled check arms the next one from
 // what it found; the check the user asked for leaves the schedule alone.
@@ -732,7 +1039,7 @@ func (d *demo) runUpdateCheck(reschedule bool) {
 	}
 	window.Update(func() { d.updateChecking.Set(true) })
 	go func() {
-		rel, err := findLatestRelease(ctx)
+		rel, err := checkLatestRelease(ctx)
 		window.Update(func() {
 			if ctx.Err() != nil {
 				return
@@ -779,29 +1086,36 @@ func (d *demo) applyCheck(rel *releaseInfo, err error) {
 	if phase := d.updatePhase.Peek(); phase != updatePhaseDownloaded && phase != updatePhaseDownloading {
 		d.updatePhase.Set(updatePhaseIdle)
 	}
-	// An install package an earlier run downloaded stands for this version,
-	// while its file is still where it was; a Linux archive also needs the
-	// install.sh downloaded beside it.
+	// An install package an earlier run downloaded stands for this version
+	// while its file is still where it was and matches its signed digest; a
+	// Linux archive also needs the signed install.sh downloaded beside it.
 	version, path := savedUpdateDownload()
-	if version == rel.Version {
+	if version == rel.Version && path != "" {
 		if info, statErr := os.Stat(path); statErr == nil && info.Size() > 0 {
 			scriptPath := ""
-			ready := true
-			if runtime.GOOS == "linux" && needsInstallScript(path) {
+			ready := verifyInstallerDigest(path, d.updateAsset.Peek()) == nil
+			if ready && runtime.GOOS == "linux" && needsInstallScript(path) {
 				scriptPath, ready = archiveScriptPath(path, d.updateScript)
 			}
 			if ready {
 				d.updateFile = path
 				d.updateScriptFile = scriptPath
 				d.updatePhase.Set(updatePhaseDownloaded)
+			} else {
+				// Never keep an install button for a file whose signed
+				// checksum no longer matches.
+				_ = os.Remove(path)
+				d.updateFile = ""
+				d.updateScriptFile = ""
+				d.updatePhase.Set(updatePhaseIdle)
 			}
 		}
 	}
 }
 
 // archiveScriptPath returns the downloaded install.sh beside archive that
-// installs it, when it is there: a regular non-empty file, of the asset's
-// size when the release names one.
+// installs it, when it is there: a regular non-empty file matching the
+// asset's signed digest when named, or its size when no digest is named.
 func archiveScriptPath(archive string, script releaseAsset) (string, bool) {
 	if script.Name == "" {
 		return "", false
@@ -810,6 +1124,10 @@ func archiveScriptPath(archive string, script releaseAsset) (string, bool) {
 	info, err := os.Stat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 {
 		return "", false
+	}
+	if len(script.SHA256) == sha256.Size*2 {
+		digest, err := fileSHA256(path)
+		return path, err == nil && strings.EqualFold(digest, script.SHA256)
 	}
 	if script.Size > 0 && info.Size() != script.Size {
 		return "", false

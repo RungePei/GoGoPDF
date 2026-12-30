@@ -360,6 +360,15 @@ Windows 安装程序的附加内容位于
 应用检查的更新仓库应公开；环境中的 `GH_TOKEN` 或 `GITHUB_TOKEN` 可提高 API 限额，并在开发
 期间读取私有仓库。
 
+检查在提供发布前会先验证它的真实性。`Packages` 工作流用 [`mygo.json`](../../mygo.json) 中
+`updates.publicKey` 对应的 Ed25519 私钥对 `SHA256SUMS` 签名，并把 `SHA256SUMS.sig` 一起上传。
+签名把校验和文件的 SHA-256 摘要绑定到发布版本；应用验签后才为每个资产附上签名摘要，缺少有效
+签名或所选安装包缺少摘要的发布不会提供安装按钮。`fetchInstaller` 边下载边计算摘要，缓存文件
+也按同一摘要复核，不匹配的文件会被删除，因此未经签名或被篡改的安装包不会被启动。更新窗口优先
+显示已签名的平台更新清单（`update-<target>.json`）中的说明，没有有效清单时回退到 GitHub 的
+发布正文。检查请求 30 秒超时，下载 10 分钟超时，响应头 30 秒超时，连接卡住时不会让检查无限
+挂起。
+
 检查提供的安装包是发布为当前系统与架构构建的那一个：Windows 上是
 `gogopdf-setup-<version>-<arch>.exe`，macOS 上是通用 `.dmg`，Linux 上按发行版家族选
 `.deb`（Debian、Ubuntu 及其衍生版）或 `.rpm`（Fedora、RHEL、openSUSE 及其衍生版），否则选
