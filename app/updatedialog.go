@@ -89,20 +89,20 @@ func (d *demo) updateDialog() {
 func (d *demo) updateActions() {
 	ui.Row().Style(s.Width(s.Fill), s.Justify(s.End), s.Gap(space1)).Children(func() {
 		ui.Show(func() bool { return d.updateLatest.Get() == "" }, func() {
-			ui.Button(locales.UpdateLater()).OnClick(func() { d.updateOpen.Set(false) })
+			d.updateCloseButton(true)
 		})
 		ui.Show(func() bool { return d.updateLatest.Get() != "" && d.updatePhase.Get() == updatePhaseDownloading }, func() {
-			ui.Button(locales.UpdateLater()).OnClick(func() { d.updateOpen.Set(false) })
+			d.updateCloseButton(true)
 		})
 		ui.Show(func() bool { return d.updatePhase.Get() == updatePhaseDownloaded }, func() {
-			ui.Button(locales.UpdateLater()).OnClick(func() { d.updateOpen.Set(false) })
+			d.updateCloseButton(false)
 			ui.PrimaryButton(locales.UpdateInstall()).OnClick(d.installUpdate)
 		})
 		ui.Show(func() bool {
 			phase := d.updatePhase.Get()
 			return d.updateLatest.Get() != "" && (phase == updatePhaseIdle || phase == updatePhaseFailed)
 		}, func() {
-			ui.Button(locales.UpdateLater()).OnClick(func() { d.updateOpen.Set(false) })
+			d.updateCloseButton(false)
 			ui.Show(func() bool { return d.updateAsset.Get().Name != "" }, func() {
 				ui.Button(locales.UpdateDownloadBackground()).OnClick(func() { d.startUpdateDownload(true) })
 				ui.PrimaryButton(locales.UpdateDownload()).OnClick(func() { d.startUpdateDownload(false) })
@@ -111,4 +111,17 @@ func (d *demo) updateActions() {
 			})
 		})
 	})
+}
+
+// updateCloseButton closes the window. When it is the only action, Close is
+// the accent primary button so it follows the app's accent configuration;
+// beside a download or install action, Later stays a secondary button so the
+// row keeps one primary action.
+func (d *demo) updateCloseButton(primary bool) {
+	close := func() { d.updateOpen.Set(false) }
+	if primary {
+		ui.PrimaryButton(locales.Close()).OnClick(close)
+		return
+	}
+	ui.Button(locales.UpdateLater()).OnClick(close)
 }
