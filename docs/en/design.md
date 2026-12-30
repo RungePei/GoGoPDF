@@ -587,7 +587,10 @@ update window, and once the install package is downloaded its package icon
 runs that package instead. The window names the version the app runs and the
 newest one and scrolls the release's notes below them. **Download installer**
 downloads the package in front of the progress bar and **Download in
-background** behind the window; **Later** closes it in every phase. The
+background** behind the window. **Close**, filled with the app's accent,
+closes the window when it offers no update action (up to date, checking,
+failed or downloading); beside a download or install action, **Later** closes
+it as a secondary button so the row keeps one primary action. The
 download lands in the `updates` folder of the user's data, and a package an
 earlier run downloaded stands for its version again while its file is there;
 a Linux archive also needs the `install.sh` beside it. **Install** runs the
