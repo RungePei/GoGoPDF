@@ -50,7 +50,8 @@ go tool mygo dev
 
 PDFium worker 是独立的可执行文件。先使用
 `go build -tags pdfium_experimental -o build/pdfium-worker ./cmd/pdfium-worker`
-构建，再运行 `go tool mygo dev`。可以用
+构建，再运行 `go tool mygo dev`。在 Windows 上需额外添加
+`-ldflags="-H=windowsgui"`，避免 worker 弹出控制台窗口。可以用
 `Options.LibraryPath` 或 `GOGOPDF_PDFIUM_WORKER` 指定另一个 worker 路径。
 
 ## 文档

@@ -55,7 +55,9 @@ amd64 needs MinGW-w64 (`x86_64-w64-mingw32-gcc`, `MINGW_PREFIX` or
 installs llvm-mingw for it. MyGo makes the NSIS installer when `nsis` is on
 `PATH`, or downloads it on Windows. The package ships `pdfium-worker.exe`
 and `pdfium.dll` beside `GoGoPDF.exe`, where the worker process finds the
-DLL. Extra flags go to the MyGo build, for example `-skip-installer`.
+DLL. The worker is built with `-ldflags="-H=windowsgui"` so it uses the
+Windows GUI subsystem and does not open a console window when the app starts
+it. Extra flags go to the MyGo build, for example `-skip-installer`.
 
 macOS builds on macOS only, because the disk image and codesigning need a
 Mac. The script builds arm64 and amd64 workers with `clang -arch`, links

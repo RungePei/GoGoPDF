@@ -46,8 +46,9 @@ Windows 包在 Unix 主机或 MSYS2 上交叉构建，默认 amd64。amd64 需�
 `aarch64-w64-mingw32` 编译器，例如 llvm-mingw 提供的工具（`CC_arm64`，默认
 `aarch64-w64-mingw32-clang`）；`Packages` 工作流会为它安装 llvm-mingw。`PATH` 中有 `nsis`
 时 MyGo 用它制作 NSIS 安装包，否则在 Windows 上下载。安装包把 `pdfium-worker.exe` 和
-`pdfium.dll` 装在 `GoGoPDF.exe` 旁边，worker 进程从那里加载 DLL。多余参数会传给 MyGo 构建，
-例如 `-skip-installer`。
+`pdfium.dll` 装在 `GoGoPDF.exe` 旁边，worker 进程从那里加载 DLL。worker 带
+`-ldflags="-H=windowsgui"` 构建，使用 Windows GUI 子系统，应用启动它时不会弹出控制台窗口。
+多余参数会传给 MyGo 构建，例如 `-skip-installer`。
 
 macOS 包只在 macOS 上构建，因为磁盘映像和代码签名需要 Mac。脚本用 `clang -arch` 构建
 arm64 和 amd64 两个 worker，带 `-Wl,-rpath,@loader_path` 链接，使 worker 从

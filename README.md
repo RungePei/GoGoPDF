@@ -59,7 +59,8 @@ toolchains, extra flags and the packages' contents.
 
 The PDFium worker is a separate executable. Build it with
 `go build -tags pdfium_experimental -o build/pdfium-worker ./cmd/pdfium-worker`
-before running `go tool mygo dev`. Set
+before running `go tool mygo dev`. On Windows, add `-ldflags="-H=windowsgui"`
+so the worker does not open a console window. Set
 `Options.LibraryPath` or `GOGOPDF_PDFIUM_WORKER` to use another worker path.
 
 ## Documentation

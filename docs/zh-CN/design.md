@@ -438,7 +438,8 @@ PDFium SDK 来自 `pkg-config`（`pdfium`，版本 8193），是 `go-pdfium` 的
 `libpdfium.so`、`pdfium.dll` 或 `libpdfium.dylib` 一起放到 `resources/<goos>-<goarch>/`，
 MyGo 会把该目录装在可执行文件旁或 `Contents/Resources` 中。Linux worker 带
 `-Wl,-rpath,$ORIGIN` 链接，macOS worker 带 `-Wl,-rpath,@loader_path` 链接，安装后各自在自己
-的目录中找到 PDFium 库；Windows 上 `pdfium.dll` 与 `pdfium-worker.exe` 位于同目录。MyGo 会
+的目录中找到 PDFium 库；Windows 上 `pdfium.dll` 与 `pdfium-worker.exe` 位于同目录，worker
+带 `-ldflags="-H=windowsgui"` 构建，避免 GUI 应用启动它时分配控制台窗口。MyGo 会
 把 macOS 的 arm64 和 amd64 worker 与通用 `libpdfium.dylib` 合并进通用应用，并随应用一起
 签名。`internal/pdfium.resolveWorker` 依次在 `Options.LibraryPath`、
 `GOGOPDF_PDFIUM_WORKER`、可执行文件目录、工作目录和 `PATH` 中查找 worker 可执行文件

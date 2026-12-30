@@ -693,8 +693,10 @@ beside the executable or in `Contents/Resources`. The Linux worker links
 with `-Wl,-rpath,$ORIGIN` and the macOS worker with
 `-Wl,-rpath,@loader_path`, so each finds the PDFium library in its own
 directory after installation; on Windows `pdfium.dll` sits beside
-`pdfium-worker.exe`. MyGo lipos the arm64 and amd64 macOS workers and the
-universal `libpdfium.dylib` into the universal app and signs them with it.
+`pdfium-worker.exe`, and the worker is built with `-ldflags="-H=windowsgui"`
+so starting it from the GUI app does not allocate a console window.
+MyGo lipos the arm64 and amd64 macOS workers and the universal
+`libpdfium.dylib` into the universal app and signs them with it.
 `internal/pdfium.resolveWorker` locates the worker executable, named
 `pdfium-worker.exe` on Windows, from `Options.LibraryPath`,
 `GOGOPDF_PDFIUM_WORKER`, the executable directory, the working directory or
