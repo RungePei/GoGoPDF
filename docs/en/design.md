@@ -601,7 +601,10 @@ update window, and once the install package is downloaded its package icon
 runs that package instead. The window names the version the app runs and the
 newest one and scrolls the release's notes below them. **Download installer**
 downloads the package in front of the progress bar and **Download in
-background** behind the window; **Later** closes it in every phase. The
+background** behind the window. **Close**, filled with the app's accent,
+closes the window when it offers no update action (up to date, checking,
+failed or downloading); beside a download or install action, **Later** closes
+it as a secondary button so the row keeps one primary action. The
 download lands in the `updates` folder of the user's data, and a package an
 earlier run downloaded stands for its version again while its file is there;
 a Linux archive also needs the `install.sh` beside it. **Install** runs the
@@ -707,8 +710,10 @@ beside the executable or in `Contents/Resources`. The Linux worker links
 with `-Wl,-rpath,$ORIGIN` and the macOS worker with
 `-Wl,-rpath,@loader_path`, so each finds the PDFium library in its own
 directory after installation; on Windows `pdfium.dll` sits beside
-`pdfium-worker.exe`. MyGo lipos the arm64 and amd64 macOS workers and the
-universal `libpdfium.dylib` into the universal app and signs them with it.
+`pdfium-worker.exe`, and the worker is built with `-ldflags="-H=windowsgui"`
+so starting it from the GUI app does not allocate a console window.
+MyGo lipos the arm64 and amd64 macOS workers and the universal
+`libpdfium.dylib` into the universal app and signs them with it.
 `internal/pdfium.resolveWorker` locates the worker executable, named
 `pdfium-worker.exe` on Windows, from `Options.LibraryPath`,
 `GOGOPDF_PDFIUM_WORKER`, the executable directory, the working directory or

@@ -13,6 +13,9 @@ go build -tags pdfium_experimental -o build/pdfium-worker ./cmd/pdfium-worker
 go tool mygo dev
 ```
 
+On Windows, add `-ldflags="-H=windowsgui"` to the worker `go build` command so
+starting it from the app does not open a console window.
+
 ## Before you submit a change
 
 Run the checks the project requires:

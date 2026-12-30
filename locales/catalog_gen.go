@@ -2417,8 +2417,9 @@ func (msgs Messages) RecentFiles() string {
 // Close says "Close"
 // in the language the app shows.
 //
-// The tab menu item closing a tab, and the Files panel item closing a
-// top-level file or folder listing.
+// The tab menu item closing a tab, the Files panel item closing a top-level
+// file or folder listing, and the update window's button closing it when no
+// update action is offered.
 func Close() string {
 	return Catalog.Say("close", nil)
 }
@@ -2426,8 +2427,9 @@ func Close() string {
 // Close says "Close"
 // in the language of msgs.
 //
-// The tab menu item closing a tab, and the Files panel item closing a
-// top-level file or folder listing.
+// The tab menu item closing a tab, the Files panel item closing a top-level
+// file or folder listing, and the update window's button closing it when no
+// update action is offered.
 func (msgs Messages) Close() string {
 	return Catalog.Format(msgs.locale, "close", nil)
 }

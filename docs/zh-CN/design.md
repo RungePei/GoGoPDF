@@ -378,8 +378,9 @@ Windows 安装程序的附加内容位于
 
 检查发现新版本后，标签栏右端（工具栏切换按钮之前）出现升级按钮：其下载图标打开更新窗口，
 安装包下载完成后变为包图标并直接运行安装包。窗口列出运行中的版本和最新版本，下方滚动显示
-发布说明。**下载安装包**在进度条前下载，**后台下载**在窗口后下载，**稍后**在任何阶段关闭
-窗口。下载落在用户数据的 `updates` 目录，先前运行下载的包在其文件仍在时对该版本继续有效；
+发布说明。**下载安装包**在进度条前下载，**后台下载**在窗口后下载；没有更新操作时（已是最新、
+检查中、检查失败或下载中）以强调色的**关闭**按钮关闭窗口，有下载或安装操作时则以次级**稍后**
+按钮关闭窗口，使整行只保留一个主操作。下载落在用户数据的 `updates` 目录，先前运行下载的包在其文件仍在时对该版本继续有效；
 Linux 压缩包还要求旁边的 `install.sh` 仍在。**安装**运行安装包：Windows 安装程序会替换
 应用的文件，Linux 压缩包的 `install.sh` 会替换用户自己的安装，因此应用在它的路上退出；
 系统打开的 `.deb`、`.rpm` 或 `.dmg` 则让应用继续运行。更新管理组的
@@ -447,7 +448,8 @@ PDFium SDK 来自 `pkg-config`（`pdfium`，版本 8193），是 `go-pdfium` 的
 `libpdfium.so`、`pdfium.dll` 或 `libpdfium.dylib` 一起放到 `resources/<goos>-<goarch>/`，
 MyGo 会把该目录装在可执行文件旁或 `Contents/Resources` 中。Linux worker 带
 `-Wl,-rpath,$ORIGIN` 链接，macOS worker 带 `-Wl,-rpath,@loader_path` 链接，安装后各自在自己
-的目录中找到 PDFium 库；Windows 上 `pdfium.dll` 与 `pdfium-worker.exe` 位于同目录。MyGo 会
+的目录中找到 PDFium 库；Windows 上 `pdfium.dll` 与 `pdfium-worker.exe` 位于同目录，worker
+带 `-ldflags="-H=windowsgui"` 构建，避免 GUI 应用启动它时分配控制台窗口。MyGo 会
 把 macOS 的 arm64 和 amd64 worker 与通用 `libpdfium.dylib` 合并进通用应用，并随应用一起
 签名。`internal/pdfium.resolveWorker` 依次在 `Options.LibraryPath`、
 `GOGOPDF_PDFIUM_WORKER`、可执行文件目录、工作目录和 `PATH` 中查找 worker 可执行文件

@@ -606,7 +606,7 @@
   },
   "close": "Close",
   "@close": {
-    "description": "The tab menu item closing a tab, and the Files panel item closing a top-level file or folder listing."
+    "description": "The tab menu item closing a tab, the Files panel item closing a top-level file or folder listing, and the update window's button closing it when no update action is offered."
   },
   "closeOthers": "Close Others",
   "@closeOthers": {

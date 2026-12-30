@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"testing"
 
 	"github.com/RungePei/GoGoPDF/locales"
@@ -75,5 +76,52 @@ func TestUpdateWindowShowsVersionsAndActions(t *testing.T) {
 	}
 	if !tt.HasText(locales.UpdateDownloaded()) {
 		t.Errorf("no ready note after the download: %q", tt.Texts())
+	}
+}
+
+// When the window offers no update action, its sole Close button follows the
+// app's accent colour; beside a download or install action, Later stays a
+// secondary button so the row keeps one primary action.
+func TestUpdateWindowCloseButtonFollowsAccent(t *testing.T) {
+	d := newDemo()
+	d.updateOpen.Set(true)
+	var accent color.RGBA
+	tt := ui.NewTester(func() {
+		a := ui.Current().Theme().Accent
+		accent = color.RGBA{R: a.R, G: a.G, B: a.B, A: a.A}
+		d.updateDialog()
+	}, 560, 700)
+	defer tt.Close()
+
+	fillAt := func(label string) color.RGBA {
+		t.Helper()
+		rect, ok := tt.Find(label)
+		if !ok {
+			t.Fatalf("no %q button in %q", label, tt.Texts())
+		}
+		return tt.Image().RGBAAt(int(rect.X+4), int(rect.Y+rect.H/2))
+	}
+
+	if got := fillAt(locales.Close()); got != accent {
+		t.Errorf("up-to-date Close button fill = %+v, want accent %+v", got, accent)
+	}
+	if tt.HasText(locales.UpdateLater()) {
+		t.Errorf("up-to-date window shows Later: %q", tt.Texts())
+	}
+
+	d.updateLatest.Set("0.2.0")
+	d.updatePhase.Set(updatePhaseDownloading)
+	tt.Frame()
+	if got := fillAt(locales.Close()); got != accent {
+		t.Errorf("downloading Close button fill = %+v, want accent %+v", got, accent)
+	}
+
+	d.updatePhase.Set(updatePhaseIdle)
+	tt.Frame()
+	if _, ok := tt.AccessByRole(ui.RoleButton, locales.UpdateLater()); !ok {
+		t.Fatalf("no Later button beside the download actions: %q", tt.Texts())
+	}
+	if got := fillAt(locales.UpdateLater()); got == accent {
+		t.Errorf("secondary Later button is filled with the accent %+v", accent)
 	}
 }
