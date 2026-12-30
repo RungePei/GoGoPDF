@@ -81,10 +81,14 @@ for arch in "${archs[@]}"; do
   stage="resources/windows-$arch"
   rm -rf "$stage"
   mkdir -p "$stage"
+  # -H=windowsgui sets the PE GUI subsystem so Windows does not allocate a
+  # console window when the app starts this worker. The plugin handshake and
+  # RPC still work: go-plugin uses the child's pipes and a local TCP address.
   GOOS=windows GOARCH="$arch" CGO_ENABLED=1 \
     CC="$cc" \
     PKG_CONFIG_LIBDIR="$sdk" PKG_CONFIG_PATH= \
-    go build -tags pdfium_experimental -o "$stage/pdfium-worker.exe" ./cmd/pdfium-worker
+    go build -tags pdfium_experimental -ldflags="-H=windowsgui" \
+    -o "$stage/pdfium-worker.exe" ./cmd/pdfium-worker
   cp "$sdk/bin/pdfium.dll" "$stage/pdfium.dll"
   platforms+=("windows/$arch")
 done

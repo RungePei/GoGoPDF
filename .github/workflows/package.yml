@@ -156,10 +156,12 @@ jobs:
             test -f "$dir/pdfium.dll"
             test -f "$dir/pdfium/licenses/pdfium.txt"
             test -f "$dir/LICENSE"
+            # Both the GUI app and its worker need the Windows GUI subsystem;
+            # a console worker opens a terminal window when the app starts it.
             file "$dir/GoGoPDF.exe" > "$RUNNER_TEMP/file-GoGoPDF-$arch.txt"
-            grep -q 'PE32+' "$RUNNER_TEMP/file-GoGoPDF-$arch.txt"
+            grep -q 'PE32+ executable (GUI)' "$RUNNER_TEMP/file-GoGoPDF-$arch.txt"
             file "$dir/pdfium-worker.exe" > "$RUNNER_TEMP/file-worker-$arch.txt"
-            grep -q 'PE32+' "$RUNNER_TEMP/file-worker-$arch.txt"
+            grep -q 'PE32+ executable (GUI)' "$RUNNER_TEMP/file-worker-$arch.txt"
             unpacked="$RUNNER_TEMP/setup-$arch"
             mkdir -p "$unpacked"
             7z x -bd -o"$unpacked" "$setup" >/dev/null
