@@ -6,6 +6,23 @@ All notable changes to GoGoPDF are documented here. The format follows
 version are the `CHANGELOG.md` section of that version; the update window
 shows them.
 
+## [0.1.4]
+
+### Changed
+
+- Make the settings dialog taller by default.
+- Prefix the About version with a `V`.
+
+### Fixed
+
+- Keep overlay glass dividers visible in the light theme.
+- Bring the running window to the foreground when a later launch opens a file.
+- Pin the installer target in the cached update download test so it passes on
+  Linux runners.
+- Verify the release tag against `mygo.json`, require the matching
+  `CHANGELOG.md` section and reject update manifests with another version
+  during packaging.
+
 ## [0.1.1]
 
 ### Fixed
@@ -44,5 +61,6 @@ shows them.
 - Install packages for Linux (`.deb`, `.rpm`, `PKGBUILD`, archive), Windows
   (NSIS setup) and macOS (universal `.app` in a `.dmg`).
 
+[0.1.4]: https://github.com/RungePei/GoGoPDF/releases/tag/v0.1.4
 [0.1.1]: https://github.com/RungePei/GoGoPDF/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RungePei/GoGoPDF/releases/tag/v0.1.0
