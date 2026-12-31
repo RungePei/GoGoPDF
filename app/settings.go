@@ -573,11 +573,11 @@ func (d *demo) aboutRows() {
 	)
 }
 
-// aboutVersionText is the version the app runs, or a dash while the platform
-// reports none.
+// aboutVersionText is the version the app runs with a V prefix, or a dash
+// while the platform reports none.
 func aboutVersionText() string {
 	if version := currentVersion(); version != "" {
-		return version
+		return "V" + version
 	}
 	return "—"
 }

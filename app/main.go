@@ -301,9 +301,12 @@ func main() {
 	d := newDemo()
 	d.ctx, d.cancel = context.WithCancel(context.Background())
 	// Register the extension and the file handler before Run so a PDF named on
-	// the command line opens the way a double-clicked file does.
+	// the command line opens the way a double-clicked file does. A later launch
+	// hands its arguments to this instance through the single instance lock;
+	// the callback brings the window forward before the file joins a tab.
 	mygo.App.SetOpenFileExtensions("pdf")
 	mygo.App.OnOpenFile(d.openFromSystem)
+	mygo.App.OnSecondInstance(d.secondInstance)
 	mygo.App.WhenReady(d.start)
 	err := mygo.App.Run()
 	for _, viewer := range d.viewers {

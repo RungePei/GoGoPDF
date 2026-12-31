@@ -204,7 +204,7 @@ func TestSettingsDialogShowsFourSections(t *testing.T) {
 	)
 	for _, text := range []string{
 		locales.AboutVersion(),
-		"0.1.0",
+		"V0.1.0",
 		locales.AboutGitHub(),
 		projectURL,
 	} {
