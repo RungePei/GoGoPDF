@@ -9,7 +9,8 @@ Open another local file by double-clicking a PDF associated
 with GoGoPDF, naming its path on the command line, dropping it on the window,
 choosing it from the **Files** panel's action menu, or pressing `Cmd`+`O` on
 macOS or `Ctrl`+`O` on Windows and Linux. A second launch hands its file to the
-running window instead of opening another one.
+running window instead of opening another one, and brings that window to the
+front.
 
 ## Run
 
@@ -236,9 +237,9 @@ are one-based. Enter a page number and press Enter to jump to it.
   settings, and **Manual** reveals a **Proxy address** row, where an address
   such as `http://127.0.0.1:7890` is typed. Its hint names the accepted HTTP,
   HTTPS and SOCKS5 formats, and an address that does not parse shows a danger
-  note and is not used. **About** shows the version the app runs and the
-  project's GitHub address, which opens in the browser when clicked. The
-  settings button works without an open document.
+  note and is not used. **About** shows the version the app runs prefixed with
+  `V` and the project's GitHub address, which opens in the browser when
+  clicked. The settings button works without an open document.
 
 ## Updates
 

@@ -8,6 +8,20 @@ import (
 	"github.com/egoist/mygo"
 )
 
+// secondInstance brings the window forward when the user launches GoGoPDF
+// again, for example by double-clicking a PDF while it runs. MyGo hands the
+// launch's file to openFromSystem after this callback. The new process passed
+// its right to the foreground on before forwarding the arguments, so the
+// window can take it; without this the document opens in a tab of a window
+// that stays behind the others or minimized, as if nothing happened.
+func (d *demo) secondInstance(_ []string, _ string) {
+	if d.window == nil {
+		return
+	}
+	d.window.Restore()
+	d.window.Focus()
+}
+
 // openFromSystem opens a file the operating system handed to this instance:
 // the initial command line, a second launch with a path, or a file
 // association. MyGo delivers it on the window thread after start, so the

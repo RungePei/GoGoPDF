@@ -80,15 +80,21 @@ and a translucent tint, the toolbar 18 pixels, the navigation rail 16 pixels,
 and the settings dialog, password card and password-removal confirmation use
 the overlay glass. The PDF page stays opaque and no material is painted over
 it. With reduced transparency the material falls back to the theme's surface
-color instead of blurring.
+color instead of blurring. Dividers inside an overlay glass panel use a
+dedicated `overlayDividerColor` token: the glass surface replaces the panel's
+opaque background, and in the light appearance the plain border colour is
+almost identical to that surface, so it would disappear.
 
 ## Opening a document
 
 The application keeps one instance: a later launch forwards its arguments to
 the running instance and exits, and MyGo delivers the paths on the window thread
-through `OnOpenFile`. A PDF dropped on the window reaches its `OnFileDrop`
-listener when no element consumed the drop. The command line, the file
-associations declared in [`mygo.json`](../../mygo.json), drag-and-drop, the
+through `OnOpenFile`. Before those paths arrive, the `OnSecondInstance` handler
+restores and focuses the running window: the second process has passed on its
+right to the foreground, so a PDF double-clicked while GoGoPDF is behind other
+windows or minimized opens in a window the user can see. A PDF dropped on the
+window reaches its `OnFileDrop` listener when no element consumed the drop. The
+command line, the file associations declared in [`mygo.json`](../../mygo.json), drag-and-drop, the
 open dialog and the **Recent files** and **Files** panels' actions all open the
 document through `openDocument`, which lists a PDF opened on its own; a PDF
 chosen inside a folder tree opens through `openTreeDocument`, which does not
@@ -456,7 +462,7 @@ clamped to a window that shrank. The **About** section shows the version the app
 runs (`currentVersion`) and the project's GitHub address
 (`https://github.com/RungePei/GoGoPDF`) as a `ui.Link` that opens in the
 browser. Every setting applies and is kept as it changes, so **Done** only
-closes the dialog; the dialog opens at 720 pixels wide with a 352-pixel body,
+closes the dialog; the dialog opens at 720 pixels wide with a 448-pixel body,
 fits a 760-pixel window and scrolls its rows when needed. The
 **Language** row
 of Personalization lists **Follow system**
