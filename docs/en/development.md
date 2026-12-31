@@ -166,7 +166,10 @@ Publishing the draft makes it the release installed apps check. Tag it `v`
 and the version, as `v0.2.0` for `version` `0.2.0`, and write that version's
 section in `CHANGELOG.md`: the `Packages` workflow uses it as the release
 notes, and the update window shows the notes of the signed platform update
-manifest. The workflow also signs `SHA256SUMS` with `MYGO_UPDATER_PRIVATE_KEY`
+manifest. The workflow fails before building when the tag version differs from
+`mygo.json`'s `version` or that `CHANGELOG.md` section is missing or empty,
+and it rejects uploaded update manifests whose version differs from the tag.
+The workflow also signs `SHA256SUMS` with `MYGO_UPDATER_PRIVATE_KEY`
 through [`scripts/sign-checksums.go`](../../scripts/sign-checksums.go) and
 uploads `SHA256SUMS.sig`, which installed apps verify before installing any
 package; publish a release only once both files are present. A check reads

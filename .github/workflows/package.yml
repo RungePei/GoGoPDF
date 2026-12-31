@@ -18,7 +18,31 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the release version
+        run: |
+          set -euo pipefail
+          # Versioned releases must match mygo.json and carry CHANGELOG notes;
+          # a branch build has no release version to check.
+          if [ "${GITHUB_REF#refs/tags/v}" = "$GITHUB_REF" ]; then
+            exit 0
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          declared="$(jq -r .version mygo.json)"
+          if [ "$version" != "$declared" ]; then
+            echo "tag $GITHUB_REF_NAME does not match mygo.json version $declared" >&2
+            exit 1
+          fi
+          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for $version" >&2
+            exit 1
+          fi
+
   linux:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +97,7 @@ jobs:
           if-no-files-found: error
 
   macos:
+    needs: check
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -121,6 +146,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -198,6 +224,12 @@ jobs:
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
         run: |
           set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          declared="$(jq -r .version mygo.json)"
+          if [ "$version" != "$declared" ]; then
+            echo "tag $GITHUB_REF_NAME does not match mygo.json version $declared" >&2
+            exit 1
+          fi
           mkdir release
           find dist -type f \( \
             -name '*-setup-*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' \
@@ -205,7 +237,13 @@ jobs:
             -o -name 'install.sh' -o -name 'install.ps1' \
           \) -exec cp {} release/ \;
           (cd release && sha256sum * > SHA256SUMS)
-          version="${GITHUB_REF_NAME#v}"
+          for asset_manifest in release/update-*.json; do
+            asset_version="$(jq -r .version "$asset_manifest")"
+            if [ "$asset_version" != "$version" ]; then
+              echo "$(basename "$asset_manifest") reports version $asset_version, want $version" >&2
+              exit 1
+            fi
+          done
           go run scripts/sign-checksums.go "$version" release/SHA256SUMS release/SHA256SUMS.sig
           awk -v ver="$version" '
             /^## \[/ {
@@ -218,12 +256,12 @@ jobs:
             in_section && /^\[.*\]:/ { exit }
             in_section { print }
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
-          tag="$GITHUB_REF_NAME"
-          notes_args=(--generate-notes)
-          if [ -s "$RUNNER_TEMP/release-notes.md" ]; then
-            notes_args=(--notes-file "$RUNNER_TEMP/release-notes.md")
+          if [ ! -s "$RUNNER_TEMP/release-notes.md" ]; then
+            echo "CHANGELOG.md has no notes for $version" >&2
+            exit 1
           fi
+          tag="$GITHUB_REF_NAME"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --draft --title "$tag" "${notes_args[@]}"
+            gh release create "$tag" --draft --title "$tag" --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
           gh release upload "$tag" --clobber release/*

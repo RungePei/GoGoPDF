@@ -159,8 +159,11 @@ usually on Windows, so a local green run is not sufficient verification for
 platform-sensitive changes: run the tests in a Linux environment or wait for
 the CI result before merging.
 
-A failing CI run blocks the release. Tag only a commit whose CI is green, and
-publish a Release only after every workflow triggered by the pushed tag has
-completed successfully. If a pushed tag's CI fails, fix the cause in a new
-commit and a new tag; never move or reuse the old tag and never publish the
-Release while any run is failing, cancelled, skipped or missing.
+A failing CI run blocks the release. A release tag must be `v` plus the
+`mygo.json` `version`, and `CHANGELOG.md` must contain that version's non-empty
+section; update both in a release preparation commit before tagging. Tag only a
+commit whose CI is green, and publish a Release only after every workflow
+triggered by the pushed tag has completed successfully. If a pushed tag's CI
+fails, fix the cause in a new commit and a new tag; never move or reuse the old
+tag and never publish the Release while any run is failing, cancelled, skipped
+or missing.

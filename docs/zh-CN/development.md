@@ -138,7 +138,9 @@ MYGO_UPDATER_PRIVATE_KEY="$(cat path/to/mygo-update.key)" go tool mygo build -up
 
 发布草稿后，已安装的应用就会检查它。标签取 `v` 加版本号，如 `version` 为 `0.2.0` 时用
 `v0.2.0`，并在 `CHANGELOG.md` 中写好该版本的一节：`Packages` 工作流会把它作为发布说明，
-更新窗口则展示已签名的平台更新清单中的说明。工作流还会通过
+更新窗口则展示已签名的平台更新清单中的说明。标签版本与 `mygo.json` 的 `version` 不一致，
+或该版本的 `CHANGELOG.md` 一节缺失、为空时，工作流会在构建前直接失败；上传的更新清单版本
+与标签不一致也会被拒绝。工作流还会通过
 [`scripts/sign-checksums.go`](../../scripts/sign-checksums.go) 用 `MYGO_UPDATER_PRIVATE_KEY`
 对 `SHA256SUMS` 签名并上传 `SHA256SUMS.sig`，已安装的应用在安装前会验证它；只有两个文件都
 齐全时才可发布。检查不带凭据读取发布，因此仓库在更新发布后应公开；环境中的 `GH_TOKEN` 或
