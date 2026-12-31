@@ -314,6 +314,9 @@ func TestSettingsDialogResizesByDraggingEdgesAndCorners(t *testing.T) {
 	if math.Abs(float64(r.W-settingsDefaultWidth)) > 1 {
 		t.Fatalf("initial panel width = %.1f, want %.1f", r.W, settingsDefaultWidth)
 	}
+	if wantH := settingsDefaultBodyHeight + settingsBodyAndFooterExtra; math.Abs(float64(r.H-wantH)) > 1 {
+		t.Fatalf("initial panel height = %.1f, want %.1f", r.H, wantH)
+	}
 
 	// Right edge widens the panel while its left edge stays put.
 	from := ui.Point{X: r.X + r.W - settingsResizeEdge/2, Y: r.Y + 120}
@@ -517,6 +520,9 @@ func TestSettingsPDFThemeSwitchFollowsTheApp(t *testing.T) {
 func TestSettingsRestoreLastSessionSwitch(t *testing.T) {
 	f := stubSessionStore(t)
 	d := newDemo()
+	// The default body height fits Personalization whole; shrink the dialog
+	// so its rows outgrow the scroll viewport and scrolling stays covered.
+	d.settingsBodyH.Set(400)
 	tt := settingsTester(d)
 	defer tt.Close()
 
