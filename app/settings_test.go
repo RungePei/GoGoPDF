@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/RungePei/GoGoPDF/locales"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -638,4 +639,75 @@ func TestSettingsUpdateStatusFeedback(t *testing.T) {
 	if !d.updateOpen.Peek() {
 		t.Error("Check now did not open the update window")
 	}
+}
+
+// overlayDividerTester opens the settings dialog over the window's own
+// background with the app's themes, the way the application stacks it: the
+// overlay glass blurs and tints the dimmed window under the panel.
+func overlayDividerTester(t *testing.T, dark bool) *ui.Tester {
+	t.Helper()
+	d := newDemo()
+	d.defaultPDF.Set(defaultPDFIsNotDefault)
+	d.settings.Set(true)
+	light := readerChrome(ui.LightTheme(), accentPresets[defaultAccent])
+	darkTheme := readerChrome(ui.DarkTheme(), accentPresets[defaultAccent])
+	view := func() {
+		ui.Current().SetThemes(&light, &darkTheme)
+		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background)).Children(func() {
+			d.settingsDialog()
+		})
+	}
+	return ui.NewTesterWith(view, 780, 760, ui.TesterOptions{Dark: dark})
+}
+
+// The rules between the settings rows stay visible on the overlay glass in
+// both appearances. The glass surface is close to the opaque panel's border
+// colour in the light appearance, which made the rules disappear there; the
+// glass divider must stand out from the panel surface by a clear margin in
+// both themes.
+func TestSettingsRowDividersVisibleInBothThemes(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		dark bool
+	}{
+		{"light", false},
+		{"dark", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tt := overlayDividerTester(t, tc.dark)
+			defer tt.Close()
+			lang, ok := tt.Find(locales.Language())
+			if !ok {
+				t.Fatalf("no Language row in %q", tt.Texts())
+			}
+			appearance, ok := tt.Find(locales.Appearance())
+			if !ok {
+				t.Fatalf("no Appearance row in %q", tt.Texts())
+			}
+			img := tt.Image()
+			// Sample a column between the row titles and the controls, where
+			// the only ink between the two rows is their divider.
+			x := int(lang.X) + 120
+			top, bottom := int(lang.Y+lang.H)+2, int(appearance.Y)-2
+			if bottom-top < 4 {
+				t.Fatalf("rows leave no gap to sample: Language ends at %.0f, Appearance starts at %.0f", lang.Y+lang.H, appearance.Y)
+			}
+			bg := img.RGBAAt(x, top)
+			peak := 0
+			for y := top; y <= bottom; y++ {
+				c := img.RGBAAt(x, y)
+				peak = max(peak, absDiff(c.R, bg.R), absDiff(c.G, bg.G), absDiff(c.B, bg.B))
+			}
+			if peak < 12 {
+				t.Errorf("row divider differs from the glass surface by only %d levels (Language %v, Appearance %v), want at least 12", peak, lang, appearance)
+			}
+		})
+	}
+}
+
+func absDiff(a, b uint8) int {
+	if a > b {
+		return int(a - b)
+	}
+	return int(b - a)
 }

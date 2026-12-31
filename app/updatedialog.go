@@ -49,7 +49,7 @@ func (d *demo) updateDialog() {
 	ui.Dialog(d.updateOpen, func(panel ui.Element) {
 		panel.Style(s.MinWidth(420), s.MaxWidth(560), s.Gap(14)).Material(overlayGlass)
 		ui.Text(locales.SoftwareUpdate()).Style(s.FontWeight(s.Semibold))
-		ui.Divider()
+		overlayDivider()
 		ui.Show(func() bool { return d.updateLatest.Get() == "" }, func() {
 			ui.Text(func() string {
 				if d.updateChecking.Get() {

@@ -150,3 +150,20 @@ var (
 		tint: style.LightDark(style.RGBA(255, 255, 255, 0.80), style.RGBA(32, 33, 39, 0.80)),
 	}
 )
+
+// overlayDividerColor is the rule colour for dividers drawn on overlay glass.
+// The material replaces the panel's opaque background: in the light
+// appearance the white tint over the dimmed window lands near #E8E9E9, which
+// is almost exactly the border colour tuned for an opaque white panel, so
+// those rules vanish. Mixing some text colour into the border keeps the rule
+// as faint against the glass as the plain border is in the dark appearance.
+var overlayDividerColor = style.LightDark(
+	lightPalette.border.Mix(lightPalette.textPrimary, 0.10),
+	darkPalette.border,
+)
+
+// overlayDivider separates parts of an overlay glass panel with a hairline
+// that stays visible against the material in both appearances.
+func overlayDivider() ui.Element {
+	return ui.Divider().Style(style.Background(overlayDividerColor))
+}
