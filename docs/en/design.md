@@ -459,7 +459,7 @@ clamped to a window that shrank. The **About** section shows the version the app
 runs (`currentVersion`) and the project's GitHub address
 (`https://github.com/RungePei/GoGoPDF`) as a `ui.Link` that opens in the
 browser. Every setting applies and is kept as it changes, so **Done** only
-closes the dialog; the dialog opens at 720 pixels wide with a 352-pixel body,
+closes the dialog; the dialog opens at 720 pixels wide with a 448-pixel body,
 fits a 760-pixel window and scrolls its rows when needed. The
 **Language** row
 of Personalization lists **Follow system**

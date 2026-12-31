@@ -66,7 +66,7 @@ const projectURL = "https://github.com/" + updateSourceRepo
 // window.
 const (
 	settingsDefaultWidth      float32 = 720
-	settingsDefaultBodyHeight float32 = 352
+	settingsDefaultBodyHeight float32 = 448
 	settingsMinWidth          float32 = 560
 	settingsMinBodyHeight     float32 = 240
 	settingsOuterMargin       float32 = 24
