@@ -9,7 +9,8 @@ Open another local file by double-clicking a PDF associated
 with GoGoPDF, naming its path on the command line, dropping it on the window,
 choosing it from the **Files** panel's action menu, or pressing `Cmd`+`O` on
 macOS or `Ctrl`+`O` on Windows and Linux. A second launch hands its file to the
-running window instead of opening another one.
+running window instead of opening another one, and brings that window to the
+front.
 
 ## Run
 

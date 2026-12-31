@@ -86,9 +86,12 @@ color instead of blurring.
 
 The application keeps one instance: a later launch forwards its arguments to
 the running instance and exits, and MyGo delivers the paths on the window thread
-through `OnOpenFile`. A PDF dropped on the window reaches its `OnFileDrop`
-listener when no element consumed the drop. The command line, the file
-associations declared in [`mygo.json`](../../mygo.json), drag-and-drop, the
+through `OnOpenFile`. Before those paths arrive, the `OnSecondInstance` handler
+restores and focuses the running window: the second process has passed on its
+right to the foreground, so a PDF double-clicked while GoGoPDF is behind other
+windows or minimized opens in a window the user can see. A PDF dropped on the
+window reaches its `OnFileDrop` listener when no element consumed the drop. The
+command line, the file associations declared in [`mygo.json`](../../mygo.json), drag-and-drop, the
 open dialog and the **Recent files** and **Files** panels' actions all open the
 document through `openDocument`, which lists a PDF opened on its own; a PDF
 chosen inside a folder tree opens through `openTreeDocument`, which does not
