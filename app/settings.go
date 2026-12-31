@@ -165,7 +165,7 @@ func (d *demo) settingsDialog() {
 			ui.Box().Style(s.Width(1), s.Background(s.Palette.Border))
 			d.settingsPane()
 		})
-		ui.Divider()
+		overlayDivider()
 		d.settingsFooter()
 
 		// Edge strips first and corners last so a corner's diagonal drag wins
@@ -537,7 +537,7 @@ func (d *demo) networkRows() {
 		// The address only matters for the manual choice, so the field is left
 		// out entirely while the proxy follows the system.
 		ui.Show(func() bool { return d.updateProxy.Get() == updateProxyManual }, func() {
-			ui.Divider()
+			overlayDivider()
 			settingsRow(func() string { return locales.UpdateProxyAddress() }, func() {
 				ui.Text(d.proxyNoteText).Style(settingsNoteStyle, s.TextColor(d.proxyNoteColor))
 			}, func() {
@@ -596,7 +596,7 @@ func settingsRows(rows ...func()) {
 	ui.Column().Style(s.Width(s.Fill)).Children(func() {
 		for i, row := range rows {
 			if i > 0 {
-				ui.Divider()
+				overlayDivider()
 			}
 			row()
 		}

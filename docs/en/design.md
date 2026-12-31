@@ -80,7 +80,10 @@ and a translucent tint, the toolbar 18 pixels, the navigation rail 16 pixels,
 and the settings dialog, password card and password-removal confirmation use
 the overlay glass. The PDF page stays opaque and no material is painted over
 it. With reduced transparency the material falls back to the theme's surface
-color instead of blurring.
+color instead of blurring. Dividers inside an overlay glass panel use a
+dedicated `overlayDividerColor` token: the glass surface replaces the panel's
+opaque background, and in the light appearance the plain border colour is
+almost identical to that surface, so it would disappear.
 
 ## Opening a document
 
