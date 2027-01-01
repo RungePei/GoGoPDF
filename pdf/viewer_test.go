@@ -455,7 +455,7 @@ func TestDirectionalPrefetchAndTileReuse(t *testing.T) {
 	if v.tiles[key].frame != nil || v.tileBytes != 0 {
 		t.Fatal("tile beyond the one-tile margin was retained")
 	}
-	v.wanted = []rasterKey{v.layout.rasterKey(v.document, 0, render.PreviewResolution(v.zoom))}
+	v.wanted = []rasterKey{v.layout.rasterKey(v.document, 0, render.PreviewResolution(v.zoom, v.scale))}
 	if v.visibleWorkPending() {
 		t.Fatal("upward prefetch was counted as visible work")
 	}

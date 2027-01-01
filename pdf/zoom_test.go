@@ -1,6 +1,7 @@
 package pdf
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -410,6 +411,43 @@ func TestDisplayScaleAndScrollPhaseSettle(t *testing.T) {
 	view.SendScroll(pt, ui.ScrollEvent{Precise: true, Phase: ui.ScrollCanceled})
 	if !v.zoomGesture.active() {
 		t.Fatal("ScrollCanceled settled an active pinch gesture")
+	}
+}
+
+// TestPrefetchMatchesNativeBelowFitZoom keeps scrolling onto a prefetched page
+// sharp on high-DPI displays: at or below 100% zoom the prefetch preview renders
+// at device resolution, so its key matches the whole-page refinement key and the
+// arriving page needs no settle-and-refine pass to become clear.
+func TestPrefetchMatchesNativeBelowFitZoom(t *testing.T) {
+	for _, zoom := range []float32{0.5, 0.9, 1} {
+		t.Run(fmt.Sprintf("zoom%g", zoom), func(t *testing.T) {
+			v := zoomTestViewer()
+			// FitPage scales the page height to the viewport, so below 100% zoom
+			// the second page still peeks into the viewport and the prefetch
+			// target is the third page; at 100% zoom it is the second page.
+			v.pages = make([]pageSize, 3)
+			for i := range v.pages {
+				v.pages[i] = pageSize{Width: 300, Height: 1500}
+			}
+			v.layout = fitLayout(layout.NewGeometry(v.pages), v.viewport())
+			view := ui.NewTester(func() { v.View() }, 900, 700)
+			t.Cleanup(func() { assertCleanTester(t, view) })
+			view.SetScale(2)
+			v.SetZoom(zoom)
+			view.Frame()
+			wantPage := 1
+			if zoom < 1 {
+				wantPage = 2
+			}
+			next := v.prefetch
+			if next.Page != wantPage || next.Document != v.document {
+				t.Fatalf("prefetch = %v, want page %d of the document", next, wantPage)
+			}
+			native := v.layout.rasterKey(v.document, wantPage, render.FullPageResolution(v.scale))
+			if next != native {
+				t.Fatalf("prefetch key %v is not the native whole-page key %v at zoom %g", next, native, zoom)
+			}
+		})
 	}
 }
 
