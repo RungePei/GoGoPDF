@@ -219,9 +219,14 @@ Page view is part of the displayed document's view state: a new document
 resets it to one, while a refresh and a tab's remembered place keep it.
 
 The viewer updates layout and preserves the pointer anchor as continuous zoom
-arrives. It paints cached page bitmaps and requests fit-scale previews for
-missing visible pages. Whole-page bitmaps are limited by the 24 MiB bitmap
-budget and a 4,000,000-pixel page limit; the metadata budget is 8 MiB. Tiles
+arrives. It paints cached page bitmaps and requests previews for missing
+visible pages. At or below 100% zoom a preview renders at the display's device
+resolution, so a prefetched or scrolled-in page is already sharp and the later
+refinement has nothing to upgrade; above 100% zoom a whole page stays at its
+page-points scale because its device size grows with the square of the zoom.
+Previews are limited to 2,000,000 pixels. Whole-page bitmaps are limited by the
+24 MiB bitmap budget and a 4,000,000-pixel page limit; the metadata budget is
+8 MiB. Tiles
 use a cache budget that scales with the viewport's device-pixel area from a
 40 MiB floor to a 128 MiB cap, and one tile is one `RenderPageInDPI.Crop`
 request. Uniform opaque tiles are painted as solid fills without a texture.
