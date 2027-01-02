@@ -937,11 +937,14 @@ func TestSettingsProxyAddressValidates(t *testing.T) {
 // install button is not shown.
 func TestApplyCheckRestoresVerifiedDownload(t *testing.T) {
 	d := newDemo()
-	previousVersion, previousLast, previousDownload := currentVersion, rememberUpdateLastCheck, savedUpdateDownload
+	// The cached package is a Windows setup; pin the target so the test also
+	// exercises the restore on non-Windows hosts.
+	previousVersion, previousLast, previousDownload, previousTarget := currentVersion, rememberUpdateLastCheck, savedUpdateDownload, installerTarget
 	currentVersion = func() string { return "0.1.0" }
 	rememberUpdateLastCheck = func(time.Time) {}
+	installerTarget = func() (string, string, string) { return "windows", "amd64", "" }
 	defer func() {
-		currentVersion, rememberUpdateLastCheck, savedUpdateDownload = previousVersion, previousLast, previousDownload
+		currentVersion, rememberUpdateLastCheck, savedUpdateDownload, installerTarget = previousVersion, previousLast, previousDownload, previousTarget
 	}()
 
 	content := "signed-installer"

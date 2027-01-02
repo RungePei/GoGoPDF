@@ -148,3 +148,19 @@ For FFI or packaging changes, verify the affected ABI, library checksums,
 license notices and installed resource paths. Check document links and
 punctuation. Use English Conventional Commits. Commit, push and publish only
 with explicit authorization.
+
+Tests must not depend on the host operating system. Any behavior that varies by
+platform (`runtime.GOOS`, asset selection, paths, executable names, fonts or
+defaults) must have the platform pinned through its test seam (for example
+`installerTarget`) or be skipped on non-matching hosts with an explicit reason;
+cover platform branches with table-driven cases instead of relying on the
+developer's machine. CI runs the test suite on Linux while local development is
+usually on Windows, so a local green run is not sufficient verification for
+platform-sensitive changes: run the tests in a Linux environment or wait for
+the CI result before merging.
+
+A failing CI run blocks the release. Tag only a commit whose CI is green, and
+publish a Release only after every workflow triggered by the pushed tag has
+completed successfully. If a pushed tag's CI fails, fix the cause in a new
+commit and a new tag; never move or reuse the old tag and never publish the
+Release while any run is failing, cancelled, skipped or missing.

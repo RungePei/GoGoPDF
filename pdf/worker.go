@@ -45,6 +45,9 @@ func (job *loadJob) releaseSource() {
 type loadViewport struct {
 	anchor layout.Position
 	layout.Viewport
+	// scale is the display scale the initial rasters render at, captured on
+	// the UI thread so the worker goroutine never reads viewer state.
+	scale float64
 	// hidden carries the hidden page indices as a comparable string, so a
 	// refresh plans its first layout from the same reading view.
 	hidden string
@@ -52,7 +55,7 @@ type loadViewport struct {
 }
 
 func (v *Viewer) loadViewport(start Position) loadViewport {
-	return loadViewport{anchor: v.loadAnchor(start), Viewport: v.viewport(),
+	return loadViewport{anchor: v.loadAnchor(start), Viewport: v.viewport(), scale: v.scale,
 		hidden: encodeHidden(v.hidden, len(v.pages)), tone: v.tone}
 }
 
@@ -77,7 +80,7 @@ func (vp loadViewport) plan(id uint64, fitted pageLayout) loadPlan {
 	y := fitted.viewportOffset(vp)
 	first, last := fitted.VisiblePages(y, vp.Height)
 	keys := make([]rasterKey, last-first+1)
-	resolution := render.FallbackResolution(vp.Zoom, render.VisibleBitmapBudget/len(keys))
+	resolution := render.FallbackResolution(vp.Zoom, vp.scale, render.VisibleBitmapBudget/len(keys))
 	for i := range keys {
 		keys[i] = fitted.rasterKey(id, first+i, resolution)
 	}
