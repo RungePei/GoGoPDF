@@ -65,6 +65,21 @@ const (
 	iconRefreshCw      iconName = "refresh-cw"
 	iconGlobe          iconName = "globe"
 	iconInfo           iconName = "info"
+	// Annotations: the rail entry, tools, edit and export actions.
+	iconAnnotations  iconName = "message-square-text"
+	iconSelect       iconName = "mouse-pointer-2"
+	iconHighlight    iconName = "highlighter"
+	iconUnderline    iconName = "underline"
+	iconStrikeout    iconName = "strikethrough"
+	iconTextNote     iconName = "sticky-note"
+	iconCircle       iconName = "circle"
+	iconLine         iconName = "slash"
+	iconArrowUpRight iconName = "move-up-right"
+	iconPencil       iconName = "pencil"
+	iconUndo         iconName = "undo-2"
+	iconRedo         iconName = "redo-2"
+	iconFileDown     iconName = "file-down"
+	iconFileUp       iconName = "file-up"
 )
 
 var iconRegistry = loadIconRegistry()

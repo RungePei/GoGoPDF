@@ -6,14 +6,16 @@ import (
 )
 
 const (
-	BitmapBudget     = 24 << 20
-	TileBudget       = 40 << 20
-	MaxTileBudget    = 128 << 20
-	MetadataBudget   = 8 << 20
-	PreviewBudget    = 8 << 20
-	PageMetadata     = 1 << 20
-	maxPagePixels    = 4_000_000
-	maxPreviewPixels = 1_000_000
+	BitmapBudget   = 24 << 20
+	TileBudget     = 40 << 20
+	MaxTileBudget  = 128 << 20
+	MetadataBudget = 8 << 20
+	PreviewBudget  = 8 << 20
+	PageMetadata   = 1 << 20
+	maxPagePixels  = 4_000_000
+	// maxPreviewPixels bounds a preview bitmap at 8 MiB, which keeps a native
+	// resolution preview affordable on 2x displays for common page sizes.
+	maxPreviewPixels = 2_000_000
 	maxSide          = 4096
 )
 
@@ -72,14 +74,25 @@ func FullPageResolution(scale float64) PageResolution {
 	return PageResolution{scale: scale, pixelLimit: maxPagePixels}
 }
 
-// PreviewResolution caps a prefetched page at its fit scale and preview pixel limit.
-func PreviewResolution(zoom float32) PageResolution {
-	return PageResolution{scale: min(1, 1/float64(zoom)), pixelLimit: maxPreviewPixels}
+// PreviewResolution sets a prefetched or stand-in page's scale in the display
+// scale the raster will be shown at. At or below 100% zoom the preview renders
+// at native device resolution, so a page that arrives from prefetch or scroll
+// is already sharp; the whole-page refinement then finds nothing to upgrade.
+// Above 100% zoom a whole page at device resolution grows with the square of
+// the zoom, so the preview keeps the page-points scale it had before and the
+// refinement replaces it after the gesture settles. The pixel limit still
+// bounds the bitmap either way.
+func PreviewResolution(zoom float32, scale float64) PageResolution {
+	rasterScale := min(scale, 1/float64(zoom))
+	if zoom <= 1 {
+		rasterScale = scale
+	}
+	return PageResolution{scale: rasterScale, pixelLimit: maxPreviewPixels}
 }
 
 // FallbackResolution also limits a preview to its share of the visible-page budget.
-func FallbackResolution(zoom float32, budgetBytes int) PageResolution {
-	resolution := PreviewResolution(zoom)
+func FallbackResolution(zoom float32, scale float64, budgetBytes int) PageResolution {
+	resolution := PreviewResolution(zoom, scale)
 	// Allow half the page budget for an existing RGBA bitmap during replacement.
 	resolution.pixelLimit = min(resolution.pixelLimit, budgetBytes/8)
 	return resolution

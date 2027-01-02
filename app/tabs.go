@@ -172,6 +172,7 @@ func (d *demo) useViewer(t tab, v *pdf.Viewer) {
 	d.status.Set(pdf.State{})
 	d.changed(v.State())
 	d.touchViewer(t.id)
+	d.annotBump()
 }
 
 // touchViewer makes id the most recently used viewer in viewOrder.
@@ -350,6 +351,7 @@ func (d *demo) closeTabAt(i int) {
 	d.dropViewer(tabs[i].id)
 	delete(d.places, tabs[i].id)
 	d.dropSidebarCacheForTab(tabs[i].id)
+	d.dropAnnotations(tabs[i].id)
 	out := slices.Delete(slices.Clone(tabs), i, i+1)
 	d.tabs.Set(out)
 	d.validateSplitTab()
@@ -386,6 +388,7 @@ func (d *demo) closeOthersByID(id uint64) {
 			d.dropViewer(t.id)
 			delete(d.places, t.id)
 			d.dropSidebarCacheForTab(t.id)
+			d.dropAnnotations(t.id)
 		}
 	}
 	d.tabs.Set(out)
@@ -410,6 +413,7 @@ func (d *demo) closeAll() {
 			d.dropViewer(t.id)
 			delete(d.places, t.id)
 			d.dropSidebarCacheForTab(t.id)
+			d.dropAnnotations(t.id)
 		}
 	}
 	if len(out) == len(tabs) {

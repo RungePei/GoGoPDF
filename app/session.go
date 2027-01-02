@@ -218,7 +218,7 @@ func (d *demo) applySession(s savedSession) bool {
 	if s.PanelWidth >= panelMinWidth && s.PanelWidth <= panelMaxWidth {
 		d.panelWidth.Set(s.PanelWidth)
 	}
-	if s.Panel <= panelRecent {
+	if s.Panel <= panelAnnotations {
 		d.panel.Set(s.Panel)
 	}
 	if s.SplitWidth > 0 && s.SplitWidth < 100 {

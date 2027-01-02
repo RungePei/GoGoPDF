@@ -15,6 +15,10 @@ document renders.
   or three pages per row) and high-DPI rendering.
 - Page navigation, bookmarks, text search, rotation, text selection, copying
   and links.
+- Annotation tools: highlight, underline, strikeout, text notes, shapes,
+  lines, arrows and freehand ink, with an annotations panel, per-tab undo and
+  redo, colours and opacity, companion-file saving and export to a PDF copy
+  with native PDF annotations.
 - In-memory PDFs and local files, password retries and accessible page content
   where the PDF permits it.
 - Online updates from GitHub releases, checked at startup or daily, through

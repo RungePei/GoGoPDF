@@ -140,6 +140,9 @@ func (v *Viewer) scheduleZoomSettle() {
 }
 
 func (v *Viewer) onKey(ev ui.KeyEvent) bool {
+	if v.annotKey(ev) {
+		return true
+	}
 	if ev.Mods&(ui.Cmd|ui.Ctrl) != 0 && ev.Mods&^(ui.Cmd|ui.Ctrl) == 0 && ev.Key == ui.KeyC {
 		v.copySelection(ui.Current())
 		return true
@@ -169,6 +172,10 @@ func (v *Viewer) copySelection(c *ui.Context) {
 
 func (v *Viewer) onPagePointer(doc uint64, page int, ev ui.PointerEvent) {
 	if doc != v.document {
+		return
+	}
+	if v.annotMode.Active {
+		v.onAnnotPointer(doc, page, ev)
 		return
 	}
 	data := v.metadata[page].data
@@ -212,6 +219,11 @@ func (v *Viewer) onPagePointer(doc uint64, page int, ev ui.PointerEvent) {
 
 func (v *Viewer) updatePageCursor(doc uint64, page int, cursor *ui.Signal[s.CursorShape], x, y float32) {
 	if doc != v.document || cursor == nil {
+		return
+	}
+	v.updateAnnotationTooltip(doc, page, x, y)
+	if v.annotMode.Active {
+		v.annotCursor(doc, page, cursor, x, y)
 		return
 	}
 	data := v.metadata[page].data

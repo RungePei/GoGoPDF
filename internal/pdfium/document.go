@@ -35,6 +35,12 @@ type Document struct {
 	release func()
 
 	contentAreas map[int]Rect
+
+	// sourcePath or sourceData identify the original bytes of the document so
+	// read-only operations that must not touch the displayed document (native
+	// annotation reading and export) can open a private copy.
+	sourcePath string
+	sourceData []byte
 }
 
 // OpenBytes opens data as a PDF. The worker copies the bytes while the call
@@ -49,7 +55,12 @@ func (e *Engine) OpenBytes(ctx context.Context, id uint64, data []byte, password
 	if strings.ContainsRune(password, 0) {
 		return nil, fmt.Errorf("%w: password contains NUL", ErrInvalidPDF)
 	}
-	return e.open(ctx, id, &requests.OpenDocument{File: &data}, password, false)
+	doc, err := e.open(ctx, id, &requests.OpenDocument{File: &data}, password, false)
+	if err != nil {
+		return nil, err
+	}
+	doc.sourceData = data
+	return doc, nil
 }
 
 // OpenPath opens a PDF that PDFium reads from path itself (FPDF_LoadDocument).
@@ -73,7 +84,12 @@ func (e *Engine) OpenPath(ctx context.Context, id uint64, path, password string)
 		return nil, fmt.Errorf("%w: password contains NUL", ErrInvalidPDF)
 	}
 	// Lazy page sizes: ReadPageSize measures pages as the viewport demands them.
-	return e.open(ctx, id, &requests.OpenDocument{FilePath: &path}, password, true)
+	doc, err := e.open(ctx, id, &requests.OpenDocument{FilePath: &path}, password, true)
+	if err != nil {
+		return nil, err
+	}
+	doc.sourcePath = path
+	return doc, nil
 }
 
 // OpenReader opens a PDF from an io.ReaderAt. go-pdfium's multi_threaded
@@ -113,6 +129,7 @@ func (e *Engine) OpenReader(ctx context.Context, id uint64, reader io.ReaderAt, 
 		return nil, err
 	}
 	doc.release = release
+	doc.sourceData = data
 	return doc, nil
 }
 

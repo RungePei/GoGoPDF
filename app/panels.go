@@ -19,6 +19,7 @@ const (
 	panelOutline
 	panelThumbnails
 	panelRecent
+	panelAnnotations
 )
 
 const (
@@ -71,6 +72,7 @@ func (d *demo) rail() {
 			d.railButton(panelFind, locales.FindResults(), iconSearch)
 			d.railButton(panelOutline, locales.DocumentOutline(), iconListTree)
 			d.railButton(panelThumbnails, locales.PageThumbnails(), iconLayoutGrid)
+			d.railButton(panelAnnotations, locales.Annotations(), iconAnnotations)
 		})
 }
 
@@ -108,6 +110,8 @@ func (d *demo) panelView() {
 			d.outlinePanel()
 		case panelThumbnails:
 			d.thumbnailsPanel()
+		case panelAnnotations:
+			d.annotationsPanel()
 		}
 	})
 }

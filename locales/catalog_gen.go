@@ -3097,3 +3097,1385 @@ func PdfNotProtected() string {
 func (msgs Messages) PdfNotProtected() string {
 	return Catalog.Format(msgs.locale, "pdfNotProtected", nil)
 }
+
+// Annotations says "Annotations"
+// in the language the app shows.
+//
+// The annotations panel, and its icon in the rail.
+func Annotations() string {
+	return Catalog.Say("annotations", nil)
+}
+
+// Annotations says "Annotations"
+// in the language of msgs.
+//
+// The annotations panel, and its icon in the rail.
+func (msgs Messages) Annotations() string {
+	return Catalog.Format(msgs.locale, "annotations", nil)
+}
+
+// AnnotationTools says "Annotation tools"
+// in the language the app shows.
+//
+// The annotation bar under the toolbar, as assistive technology reads it.
+func AnnotationTools() string {
+	return Catalog.Say("annotationTools", nil)
+}
+
+// AnnotationTools says "Annotation tools"
+// in the language of msgs.
+//
+// The annotation bar under the toolbar, as assistive technology reads it.
+func (msgs Messages) AnnotationTools() string {
+	return Catalog.Format(msgs.locale, "annotationTools", nil)
+}
+
+// AnnotationMode says "Annotate"
+// in the language the app shows.
+//
+// The toolbar toggle that turns annotation mode on and off.
+func AnnotationMode() string {
+	return Catalog.Say("annotationMode", nil)
+}
+
+// AnnotationMode says "Annotate"
+// in the language of msgs.
+//
+// The toolbar toggle that turns annotation mode on and off.
+func (msgs Messages) AnnotationMode() string {
+	return Catalog.Format(msgs.locale, "annotationMode", nil)
+}
+
+// AnnotationSelectTool says "Select"
+// in the language the app shows.
+//
+// The tool that selects, moves and resizes existing annotations.
+func AnnotationSelectTool() string {
+	return Catalog.Say("annotationSelectTool", nil)
+}
+
+// AnnotationSelectTool says "Select"
+// in the language of msgs.
+//
+// The tool that selects, moves and resizes existing annotations.
+func (msgs Messages) AnnotationSelectTool() string {
+	return Catalog.Format(msgs.locale, "annotationSelectTool", nil)
+}
+
+// AnnotationHighlight says "Highlight"
+// in the language the app shows.
+//
+// The text markup tool that highlights selected text.
+func AnnotationHighlight() string {
+	return Catalog.Say("annotationHighlight", nil)
+}
+
+// AnnotationHighlight says "Highlight"
+// in the language of msgs.
+//
+// The text markup tool that highlights selected text.
+func (msgs Messages) AnnotationHighlight() string {
+	return Catalog.Format(msgs.locale, "annotationHighlight", nil)
+}
+
+// AnnotationUnderline says "Underline"
+// in the language the app shows.
+//
+// The text markup tool that underlines selected text.
+func AnnotationUnderline() string {
+	return Catalog.Say("annotationUnderline", nil)
+}
+
+// AnnotationUnderline says "Underline"
+// in the language of msgs.
+//
+// The text markup tool that underlines selected text.
+func (msgs Messages) AnnotationUnderline() string {
+	return Catalog.Format(msgs.locale, "annotationUnderline", nil)
+}
+
+// AnnotationStrikeout says "Strike out"
+// in the language the app shows.
+//
+// The text markup tool that strikes through selected text.
+func AnnotationStrikeout() string {
+	return Catalog.Say("annotationStrikeout", nil)
+}
+
+// AnnotationStrikeout says "Strike out"
+// in the language of msgs.
+//
+// The text markup tool that strikes through selected text.
+func (msgs Messages) AnnotationStrikeout() string {
+	return Catalog.Format(msgs.locale, "annotationStrikeout", nil)
+}
+
+// AnnotationTextNote says "Note"
+// in the language the app shows.
+//
+// The tool that places a text note on the page.
+func AnnotationTextNote() string {
+	return Catalog.Say("annotationTextNote", nil)
+}
+
+// AnnotationTextNote says "Note"
+// in the language of msgs.
+//
+// The tool that places a text note on the page.
+func (msgs Messages) AnnotationTextNote() string {
+	return Catalog.Format(msgs.locale, "annotationTextNote", nil)
+}
+
+// AnnotationRectangle says "Rectangle"
+// in the language the app shows.
+//
+// The shape tool that draws a rectangle.
+func AnnotationRectangle() string {
+	return Catalog.Say("annotationRectangle", nil)
+}
+
+// AnnotationRectangle says "Rectangle"
+// in the language of msgs.
+//
+// The shape tool that draws a rectangle.
+func (msgs Messages) AnnotationRectangle() string {
+	return Catalog.Format(msgs.locale, "annotationRectangle", nil)
+}
+
+// AnnotationEllipse says "Ellipse"
+// in the language the app shows.
+//
+// The shape tool that draws an ellipse.
+func AnnotationEllipse() string {
+	return Catalog.Say("annotationEllipse", nil)
+}
+
+// AnnotationEllipse says "Ellipse"
+// in the language of msgs.
+//
+// The shape tool that draws an ellipse.
+func (msgs Messages) AnnotationEllipse() string {
+	return Catalog.Format(msgs.locale, "annotationEllipse", nil)
+}
+
+// AnnotationLine says "Line"
+// in the language the app shows.
+//
+// The shape tool that draws a straight line.
+func AnnotationLine() string {
+	return Catalog.Say("annotationLine", nil)
+}
+
+// AnnotationLine says "Line"
+// in the language of msgs.
+//
+// The shape tool that draws a straight line.
+func (msgs Messages) AnnotationLine() string {
+	return Catalog.Format(msgs.locale, "annotationLine", nil)
+}
+
+// AnnotationArrow says "Arrow"
+// in the language the app shows.
+//
+// The shape tool that draws an arrow.
+func AnnotationArrow() string {
+	return Catalog.Say("annotationArrow", nil)
+}
+
+// AnnotationArrow says "Arrow"
+// in the language of msgs.
+//
+// The shape tool that draws an arrow.
+func (msgs Messages) AnnotationArrow() string {
+	return Catalog.Format(msgs.locale, "annotationArrow", nil)
+}
+
+// AnnotationInk says "Ink"
+// in the language the app shows.
+//
+// The freehand drawing tool.
+func AnnotationInk() string {
+	return Catalog.Say("annotationInk", nil)
+}
+
+// AnnotationInk says "Ink"
+// in the language of msgs.
+//
+// The freehand drawing tool.
+func (msgs Messages) AnnotationInk() string {
+	return Catalog.Format(msgs.locale, "annotationInk", nil)
+}
+
+// AnnotationUndo says "Undo"
+// in the language the app shows.
+//
+// The toolbar button undoing the last annotation change.
+func AnnotationUndo() string {
+	return Catalog.Say("annotationUndo", nil)
+}
+
+// AnnotationUndo says "Undo"
+// in the language of msgs.
+//
+// The toolbar button undoing the last annotation change.
+func (msgs Messages) AnnotationUndo() string {
+	return Catalog.Format(msgs.locale, "annotationUndo", nil)
+}
+
+// AnnotationRedo says "Redo"
+// in the language the app shows.
+//
+// The toolbar button redoing the last undone annotation change.
+func AnnotationRedo() string {
+	return Catalog.Say("annotationRedo", nil)
+}
+
+// AnnotationRedo says "Redo"
+// in the language of msgs.
+//
+// The toolbar button redoing the last undone annotation change.
+func (msgs Messages) AnnotationRedo() string {
+	return Catalog.Format(msgs.locale, "annotationRedo", nil)
+}
+
+// AnnotationHide says "Hide annotations"
+// in the language the app shows.
+//
+// The button hiding all GoGoPDF annotations.
+func AnnotationHide() string {
+	return Catalog.Say("annotationHide", nil)
+}
+
+// AnnotationHide says "Hide annotations"
+// in the language of msgs.
+//
+// The button hiding all GoGoPDF annotations.
+func (msgs Messages) AnnotationHide() string {
+	return Catalog.Format(msgs.locale, "annotationHide", nil)
+}
+
+// AnnotationShow says "Show annotations"
+// in the language the app shows.
+//
+// The button showing all GoGoPDF annotations.
+func AnnotationShow() string {
+	return Catalog.Say("annotationShow", nil)
+}
+
+// AnnotationShow says "Show annotations"
+// in the language of msgs.
+//
+// The button showing all GoGoPDF annotations.
+func (msgs Messages) AnnotationShow() string {
+	return Catalog.Format(msgs.locale, "annotationShow", nil)
+}
+
+// AnnotationColor says "Colour"
+// in the language the app shows.
+//
+// The annotation colour, as the toolbar's swatches are named.
+func AnnotationColor() string {
+	return Catalog.Say("annotationColor", nil)
+}
+
+// AnnotationColor says "Colour"
+// in the language of msgs.
+//
+// The annotation colour, as the toolbar's swatches are named.
+func (msgs Messages) AnnotationColor() string {
+	return Catalog.Format(msgs.locale, "annotationColor", nil)
+}
+
+// AnnotationOpacity says "Opacity"
+// in the language the app shows.
+//
+// The slider setting an annotation's opacity.
+func AnnotationOpacity() string {
+	return Catalog.Say("annotationOpacity", nil)
+}
+
+// AnnotationOpacity says "Opacity"
+// in the language of msgs.
+//
+// The slider setting an annotation's opacity.
+func (msgs Messages) AnnotationOpacity() string {
+	return Catalog.Format(msgs.locale, "annotationOpacity", nil)
+}
+
+// AnnotationCustomColor says "Custom colour…"
+// in the language the app shows.
+//
+// The button opening the custom colour dialog.
+func AnnotationCustomColor() string {
+	return Catalog.Say("annotationCustomColor", nil)
+}
+
+// AnnotationCustomColor says "Custom colour…"
+// in the language of msgs.
+//
+// The button opening the custom colour dialog.
+func (msgs Messages) AnnotationCustomColor() string {
+	return Catalog.Format(msgs.locale, "annotationCustomColor", nil)
+}
+
+// AnnotationCustomColorTitle says "Custom colour"
+// in the language the app shows.
+//
+// The title of the custom colour dialog.
+func AnnotationCustomColorTitle() string {
+	return Catalog.Say("annotationCustomColorTitle", nil)
+}
+
+// AnnotationCustomColorTitle says "Custom colour"
+// in the language of msgs.
+//
+// The title of the custom colour dialog.
+func (msgs Messages) AnnotationCustomColorTitle() string {
+	return Catalog.Format(msgs.locale, "annotationCustomColorTitle", nil)
+}
+
+// AnnotationColorHex says "Hex colour"
+// in the language the app shows.
+//
+// The field entering a colour as #RRGGBB.
+func AnnotationColorHex() string {
+	return Catalog.Say("annotationColorHex", nil)
+}
+
+// AnnotationColorHex says "Hex colour"
+// in the language of msgs.
+//
+// The field entering a colour as #RRGGBB.
+func (msgs Messages) AnnotationColorHex() string {
+	return Catalog.Format(msgs.locale, "annotationColorHex", nil)
+}
+
+// AnnotationColorHexPlaceholder says "#4F7CFF"
+// in the language the app shows.
+//
+// The placeholder of the hex colour field.
+func AnnotationColorHexPlaceholder() string {
+	return Catalog.Say("annotationColorHexPlaceholder", nil)
+}
+
+// AnnotationColorHexPlaceholder says "#4F7CFF"
+// in the language of msgs.
+//
+// The placeholder of the hex colour field.
+func (msgs Messages) AnnotationColorHexPlaceholder() string {
+	return Catalog.Format(msgs.locale, "annotationColorHexPlaceholder", nil)
+}
+
+// AnnotationInvalidColor says "Enter a colour as #RRGGBB."
+// in the language the app shows.
+//
+// The custom colour dialog after an invalid entry.
+func AnnotationInvalidColor() string {
+	return Catalog.Say("annotationInvalidColor", nil)
+}
+
+// AnnotationInvalidColor says "Enter a colour as #RRGGBB."
+// in the language of msgs.
+//
+// The custom colour dialog after an invalid entry.
+func (msgs Messages) AnnotationInvalidColor() string {
+	return Catalog.Format(msgs.locale, "annotationInvalidColor", nil)
+}
+
+// AnnotationApply says "Apply"
+// in the language the app shows.
+//
+// The button applying the custom colour.
+func AnnotationApply() string {
+	return Catalog.Say("annotationApply", nil)
+}
+
+// AnnotationApply says "Apply"
+// in the language of msgs.
+//
+// The button applying the custom colour.
+func (msgs Messages) AnnotationApply() string {
+	return Catalog.Format(msgs.locale, "annotationApply", nil)
+}
+
+// AnnotationFilterType says "Filter by type"
+// in the language the app shows.
+//
+// The control choosing which annotation types the panel lists.
+func AnnotationFilterType() string {
+	return Catalog.Say("annotationFilterType", nil)
+}
+
+// AnnotationFilterType says "Filter by type"
+// in the language of msgs.
+//
+// The control choosing which annotation types the panel lists.
+func (msgs Messages) AnnotationFilterType() string {
+	return Catalog.Format(msgs.locale, "annotationFilterType", nil)
+}
+
+// AnnotationFilterColor says "Filter by colour"
+// in the language the app shows.
+//
+// The control choosing which annotation colours the panel lists.
+func AnnotationFilterColor() string {
+	return Catalog.Say("annotationFilterColor", nil)
+}
+
+// AnnotationFilterColor says "Filter by colour"
+// in the language of msgs.
+//
+// The control choosing which annotation colours the panel lists.
+func (msgs Messages) AnnotationFilterColor() string {
+	return Catalog.Format(msgs.locale, "annotationFilterColor", nil)
+}
+
+// AnnotationAllTypes says "All types"
+// in the language the app shows.
+//
+// The type filter entry that lists every annotation type.
+func AnnotationAllTypes() string {
+	return Catalog.Say("annotationAllTypes", nil)
+}
+
+// AnnotationAllTypes says "All types"
+// in the language of msgs.
+//
+// The type filter entry that lists every annotation type.
+func (msgs Messages) AnnotationAllTypes() string {
+	return Catalog.Format(msgs.locale, "annotationAllTypes", nil)
+}
+
+// AnnotationAllColors says "All colours"
+// in the language the app shows.
+//
+// The colour filter entry that lists every colour.
+func AnnotationAllColors() string {
+	return Catalog.Say("annotationAllColors", nil)
+}
+
+// AnnotationAllColors says "All colours"
+// in the language of msgs.
+//
+// The colour filter entry that lists every colour.
+func (msgs Messages) AnnotationAllColors() string {
+	return Catalog.Format(msgs.locale, "annotationAllColors", nil)
+}
+
+// AnnotationSearch says "Search annotations"
+// in the language the app shows.
+//
+// The search field of the annotations panel.
+func AnnotationSearch() string {
+	return Catalog.Say("annotationSearch", nil)
+}
+
+// AnnotationSearch says "Search annotations"
+// in the language of msgs.
+//
+// The search field of the annotations panel.
+func (msgs Messages) AnnotationSearch() string {
+	return Catalog.Format(msgs.locale, "annotationSearch", nil)
+}
+
+// AnnotationSearchPlaceholder says "Search annotations"
+// in the language the app shows.
+//
+// The placeholder of the annotations panel's search field.
+func AnnotationSearchPlaceholder() string {
+	return Catalog.Say("annotationSearchPlaceholder", nil)
+}
+
+// AnnotationSearchPlaceholder says "Search annotations"
+// in the language of msgs.
+//
+// The placeholder of the annotations panel's search field.
+func (msgs Messages) AnnotationSearchPlaceholder() string {
+	return Catalog.Format(msgs.locale, "annotationSearchPlaceholder", nil)
+}
+
+// AnnotationEmpty says "No annotations in this document yet."
+// in the language the app shows.
+//
+// The annotations panel while the document has none.
+func AnnotationEmpty() string {
+	return Catalog.Say("annotationEmpty", nil)
+}
+
+// AnnotationEmpty says "No annotations in this document yet."
+// in the language of msgs.
+//
+// The annotations panel while the document has none.
+func (msgs Messages) AnnotationEmpty() string {
+	return Catalog.Format(msgs.locale, "annotationEmpty", nil)
+}
+
+// AnnotationNoMatches says "No annotations match the filters."
+// in the language the app shows.
+//
+// The annotations panel when its filters hide every annotation.
+func AnnotationNoMatches() string {
+	return Catalog.Say("annotationNoMatches", nil)
+}
+
+// AnnotationNoMatches says "No annotations match the filters."
+// in the language of msgs.
+//
+// The annotations panel when its filters hide every annotation.
+func (msgs Messages) AnnotationNoMatches() string {
+	return Catalog.Format(msgs.locale, "annotationNoMatches", nil)
+}
+
+// AnnotationGoTo says "Go to annotation"
+// in the language the app shows.
+//
+// The action revealing an annotation's page and selecting it.
+func AnnotationGoTo() string {
+	return Catalog.Say("annotationGoTo", nil)
+}
+
+// AnnotationGoTo says "Go to annotation"
+// in the language of msgs.
+//
+// The action revealing an annotation's page and selecting it.
+func (msgs Messages) AnnotationGoTo() string {
+	return Catalog.Format(msgs.locale, "annotationGoTo", nil)
+}
+
+// AnnotationEdit says "Edit annotation"
+// in the language the app shows.
+//
+// The action opening the comment editor of an annotation.
+func AnnotationEdit() string {
+	return Catalog.Say("annotationEdit", nil)
+}
+
+// AnnotationEdit says "Edit annotation"
+// in the language of msgs.
+//
+// The action opening the comment editor of an annotation.
+func (msgs Messages) AnnotationEdit() string {
+	return Catalog.Format(msgs.locale, "annotationEdit", nil)
+}
+
+// AnnotationDelete says "Delete annotation"
+// in the language the app shows.
+//
+// The action deleting an annotation.
+func AnnotationDelete() string {
+	return Catalog.Say("annotationDelete", nil)
+}
+
+// AnnotationDelete says "Delete annotation"
+// in the language of msgs.
+//
+// The action deleting an annotation.
+func (msgs Messages) AnnotationDelete() string {
+	return Catalog.Format(msgs.locale, "annotationDelete", nil)
+}
+
+// AnnotationClearAll says "Delete all annotations"
+// in the language the app shows.
+//
+// The annotations panel title action that asks to delete all GoGoPDF
+// annotations.
+func AnnotationClearAll() string {
+	return Catalog.Say("annotationClearAll", nil)
+}
+
+// AnnotationClearAll says "Delete all annotations"
+// in the language of msgs.
+//
+// The annotations panel title action that asks to delete all GoGoPDF
+// annotations.
+func (msgs Messages) AnnotationClearAll() string {
+	return Catalog.Format(msgs.locale, "annotationClearAll", nil)
+}
+
+// AnnotationClearAllTitle says "Delete all annotations?"
+// in the language the app shows.
+//
+// The title of the confirmation dialog for deleting all annotations.
+func AnnotationClearAllTitle() string {
+	return Catalog.Say("annotationClearAllTitle", nil)
+}
+
+// AnnotationClearAllTitle says "Delete all annotations?"
+// in the language of msgs.
+//
+// The title of the confirmation dialog for deleting all annotations.
+func (msgs Messages) AnnotationClearAllTitle() string {
+	return Catalog.Format(msgs.locale, "annotationClearAllTitle", nil)
+}
+
+// AnnotationClearAllBody says "Delete all {count} GoGoPDF annotations in this document and write the change to its annotation file now? Annotations …"
+// in the language the app shows.
+//
+// The explanation in the delete-all confirmation dialog.
+func AnnotationClearAllBody(count int) string {
+	return Catalog.Say("annotationClearAllBody", map[string]any{"count": count})
+}
+
+// AnnotationClearAllBody says "Delete all {count} GoGoPDF annotations in this document and write the change to its annotation file now? Annotations …"
+// in the language of msgs.
+//
+// The explanation in the delete-all confirmation dialog.
+func (msgs Messages) AnnotationClearAllBody(count int) string {
+	return Catalog.Format(msgs.locale, "annotationClearAllBody", map[string]any{"count": count})
+}
+
+// AnnotationClearAllConfirm says "Delete all"
+// in the language the app shows.
+//
+// The confirmation button that deletes all GoGoPDF annotations.
+func AnnotationClearAllConfirm() string {
+	return Catalog.Say("annotationClearAllConfirm", nil)
+}
+
+// AnnotationClearAllConfirm says "Delete all"
+// in the language of msgs.
+//
+// The confirmation button that deletes all GoGoPDF annotations.
+func (msgs Messages) AnnotationClearAllConfirm() string {
+	return Catalog.Format(msgs.locale, "annotationClearAllConfirm", nil)
+}
+
+// AnnotationEditTitle says "Edit annotation"
+// in the language the app shows.
+//
+// The title of the comment editor dialog.
+func AnnotationEditTitle() string {
+	return Catalog.Say("annotationEditTitle", nil)
+}
+
+// AnnotationEditTitle says "Edit annotation"
+// in the language of msgs.
+//
+// The title of the comment editor dialog.
+func (msgs Messages) AnnotationEditTitle() string {
+	return Catalog.Format(msgs.locale, "annotationEditTitle", nil)
+}
+
+// AnnotationComment says "Comment"
+// in the language the app shows.
+//
+// The label of the comment field of the editor.
+func AnnotationComment() string {
+	return Catalog.Say("annotationComment", nil)
+}
+
+// AnnotationComment says "Comment"
+// in the language of msgs.
+//
+// The label of the comment field of the editor.
+func (msgs Messages) AnnotationComment() string {
+	return Catalog.Format(msgs.locale, "annotationComment", nil)
+}
+
+// AnnotationCommentPlaceholder says "Add a comment…"
+// in the language the app shows.
+//
+// The placeholder of the comment field of the editor.
+func AnnotationCommentPlaceholder() string {
+	return Catalog.Say("annotationCommentPlaceholder", nil)
+}
+
+// AnnotationCommentPlaceholder says "Add a comment…"
+// in the language of msgs.
+//
+// The placeholder of the comment field of the editor.
+func (msgs Messages) AnnotationCommentPlaceholder() string {
+	return Catalog.Format(msgs.locale, "annotationCommentPlaceholder", nil)
+}
+
+// AnnotationNotePlaceholder says "Write a note…"
+// in the language the app shows.
+//
+// The placeholder of the comment field for a text note.
+func AnnotationNotePlaceholder() string {
+	return Catalog.Say("annotationNotePlaceholder", nil)
+}
+
+// AnnotationNotePlaceholder says "Write a note…"
+// in the language of msgs.
+//
+// The placeholder of the comment field for a text note.
+func (msgs Messages) AnnotationNotePlaceholder() string {
+	return Catalog.Format(msgs.locale, "annotationNotePlaceholder", nil)
+}
+
+// AnnotationReviewComment says "PDF comment"
+// in the language the app shows.
+//
+// The label of the attached comment field for non-note annotations.
+func AnnotationReviewComment() string {
+	return Catalog.Say("annotationReviewComment", nil)
+}
+
+// AnnotationReviewComment says "PDF comment"
+// in the language of msgs.
+//
+// The label of the attached comment field for non-note annotations.
+func (msgs Messages) AnnotationReviewComment() string {
+	return Catalog.Format(msgs.locale, "annotationReviewComment", nil)
+}
+
+// AnnotationReviewCommentPlaceholder says "Add a comment…"
+// in the language the app shows.
+//
+// The placeholder of the attached comment field for non-note annotations.
+func AnnotationReviewCommentPlaceholder() string {
+	return Catalog.Say("annotationReviewCommentPlaceholder", nil)
+}
+
+// AnnotationReviewCommentPlaceholder says "Add a comment…"
+// in the language of msgs.
+//
+// The placeholder of the attached comment field for non-note annotations.
+func (msgs Messages) AnnotationReviewCommentPlaceholder() string {
+	return Catalog.Format(msgs.locale, "annotationReviewCommentPlaceholder", nil)
+}
+
+// AnnotationReviewCommentHint says "Shown when hovering over the annotation and exported as a PDF comment; not drawn on the page."
+// in the language the app shows.
+//
+// Explains where a non-note annotation's attached comment appears.
+func AnnotationReviewCommentHint() string {
+	return Catalog.Say("annotationReviewCommentHint", nil)
+}
+
+// AnnotationReviewCommentHint says "Shown when hovering over the annotation and exported as a PDF comment; not drawn on the page."
+// in the language of msgs.
+//
+// Explains where a non-note annotation's attached comment appears.
+func (msgs Messages) AnnotationReviewCommentHint() string {
+	return Catalog.Format(msgs.locale, "annotationReviewCommentHint", nil)
+}
+
+// AnnotationSave says "Save"
+// in the language the app shows.
+//
+// The button saving the annotation comment.
+func AnnotationSave() string {
+	return Catalog.Say("annotationSave", nil)
+}
+
+// AnnotationSave says "Save"
+// in the language of msgs.
+//
+// The button saving the annotation comment.
+func (msgs Messages) AnnotationSave() string {
+	return Catalog.Format(msgs.locale, "annotationSave", nil)
+}
+
+// AnnotationNative says "Annotations in the PDF"
+// in the language the app shows.
+//
+// The heading of the PDF's own annotations section of the panel.
+func AnnotationNative() string {
+	return Catalog.Say("annotationNative", nil)
+}
+
+// AnnotationNative says "Annotations in the PDF"
+// in the language of msgs.
+//
+// The heading of the PDF's own annotations section of the panel.
+func (msgs Messages) AnnotationNative() string {
+	return Catalog.Format(msgs.locale, "annotationNative", nil)
+}
+
+// AnnotationImport says "Import"
+// in the language the app shows.
+//
+// The action importing one native PDF annotation into GoGoPDF annotations.
+func AnnotationImport() string {
+	return Catalog.Say("annotationImport", nil)
+}
+
+// AnnotationImport says "Import"
+// in the language of msgs.
+//
+// The action importing one native PDF annotation into GoGoPDF annotations.
+func (msgs Messages) AnnotationImport() string {
+	return Catalog.Format(msgs.locale, "annotationImport", nil)
+}
+
+// AnnotationImportAll says "Import all"
+// in the language the app shows.
+//
+// The action importing every importable native PDF annotation.
+func AnnotationImportAll() string {
+	return Catalog.Say("annotationImportAll", nil)
+}
+
+// AnnotationImportAll says "Import all"
+// in the language of msgs.
+//
+// The action importing every importable native PDF annotation.
+func (msgs Messages) AnnotationImportAll() string {
+	return Catalog.Format(msgs.locale, "annotationImportAll", nil)
+}
+
+// AnnotationNotImportable says "Not importable: {reason}"
+// in the language the app shows.
+//
+// A native annotation GoGoPDF cannot import, with the domain's reason.
+func AnnotationNotImportable(reason string) string {
+	return Catalog.Say("annotationNotImportable", map[string]any{"reason": reason})
+}
+
+// AnnotationNotImportable says "Not importable: {reason}"
+// in the language of msgs.
+//
+// A native annotation GoGoPDF cannot import, with the domain's reason.
+func (msgs Messages) AnnotationNotImportable(reason string) string {
+	return Catalog.Format(msgs.locale, "annotationNotImportable", map[string]any{"reason": reason})
+}
+
+// AnnotationImported says "Imported {count} annotations."
+// in the language the app shows.
+//
+// The notice after importing native PDF annotations.
+func AnnotationImported(count int) string {
+	return Catalog.Say("annotationImported", map[string]any{"count": count})
+}
+
+// AnnotationImported says "Imported {count} annotations."
+// in the language of msgs.
+//
+// The notice after importing native PDF annotations.
+func (msgs Messages) AnnotationImported(count int) string {
+	return Catalog.Format(msgs.locale, "annotationImported", map[string]any{"count": count})
+}
+
+// AnnotationExport says "Export PDF copy…"
+// in the language the app shows.
+//
+// The action exporting annotations as native PDF annotations into a copy.
+func AnnotationExport() string {
+	return Catalog.Say("annotationExport", nil)
+}
+
+// AnnotationExport says "Export PDF copy…"
+// in the language of msgs.
+//
+// The action exporting annotations as native PDF annotations into a copy.
+func (msgs Messages) AnnotationExport() string {
+	return Catalog.Format(msgs.locale, "annotationExport", nil)
+}
+
+// AnnotationExportTitle says "Annotations exported"
+// in the language the app shows.
+//
+// The title of the export report dialog.
+func AnnotationExportTitle() string {
+	return Catalog.Say("annotationExportTitle", nil)
+}
+
+// AnnotationExportTitle says "Annotations exported"
+// in the language of msgs.
+//
+// The title of the export report dialog.
+func (msgs Messages) AnnotationExportTitle() string {
+	return Catalog.Format(msgs.locale, "annotationExportTitle", nil)
+}
+
+// AnnotationExportDone says "Exported {count} annotations to {name}."
+// in the language the app shows.
+//
+// The export report naming how many annotations were written and the copy's
+// file name.
+func AnnotationExportDone(count int, name string) string {
+	return Catalog.Say("annotationExportDone", map[string]any{"count": count, "name": name})
+}
+
+// AnnotationExportDone says "Exported {count} annotations to {name}."
+// in the language of msgs.
+//
+// The export report naming how many annotations were written and the copy's
+// file name.
+func (msgs Messages) AnnotationExportDone(count int, name string) string {
+	return Catalog.Format(msgs.locale, "annotationExportDone", map[string]any{"count": count, "name": name})
+}
+
+// AnnotationExportSkipped says "Not exported"
+// in the language the app shows.
+//
+// The heading above the annotations left out of an exported PDF copy.
+func AnnotationExportSkipped() string {
+	return Catalog.Say("annotationExportSkipped", nil)
+}
+
+// AnnotationExportSkipped says "Not exported"
+// in the language of msgs.
+//
+// The heading above the annotations left out of an exported PDF copy.
+func (msgs Messages) AnnotationExportSkipped() string {
+	return Catalog.Format(msgs.locale, "annotationExportSkipped", nil)
+}
+
+// AnnotationExportSkippedItem says "{type} on page {page}: {reason}"
+// in the language the app shows.
+//
+// One annotation left out of an exported PDF copy.
+func AnnotationExportSkippedItem(type_ string, page int, reason string) string {
+	return Catalog.Say("annotationExportSkippedItem", map[string]any{"type": type_, "page": page, "reason": reason})
+}
+
+// AnnotationExportSkippedItem says "{type} on page {page}: {reason}"
+// in the language of msgs.
+//
+// One annotation left out of an exported PDF copy.
+func (msgs Messages) AnnotationExportSkippedItem(type_ string, page int, reason string) string {
+	return Catalog.Format(msgs.locale, "annotationExportSkippedItem", map[string]any{"type": type_, "page": page, "reason": reason})
+}
+
+// AnnotationSkipLine says "PDF native annotations have no Line subtype that PDFium can create."
+// in the language the app shows.
+//
+// Why a line annotation is not exported.
+func AnnotationSkipLine() string {
+	return Catalog.Say("annotationSkipLine", nil)
+}
+
+// AnnotationSkipLine says "PDF native annotations have no Line subtype that PDFium can create."
+// in the language of msgs.
+//
+// Why a line annotation is not exported.
+func (msgs Messages) AnnotationSkipLine() string {
+	return Catalog.Format(msgs.locale, "annotationSkipLine", nil)
+}
+
+// AnnotationSkipArrow says "PDF native annotations have no Arrow subtype."
+// in the language the app shows.
+//
+// Why an arrow annotation is not exported.
+func AnnotationSkipArrow() string {
+	return Catalog.Say("annotationSkipArrow", nil)
+}
+
+// AnnotationSkipArrow says "PDF native annotations have no Arrow subtype."
+// in the language of msgs.
+//
+// Why an arrow annotation is not exported.
+func (msgs Messages) AnnotationSkipArrow() string {
+	return Catalog.Format(msgs.locale, "annotationSkipArrow", nil)
+}
+
+// AnnotationExportWarnings says "Warnings"
+// in the language the app shows.
+//
+// The heading above the warnings of an exported PDF copy.
+func AnnotationExportWarnings() string {
+	return Catalog.Say("annotationExportWarnings", nil)
+}
+
+// AnnotationExportWarnings says "Warnings"
+// in the language of msgs.
+//
+// The heading above the warnings of an exported PDF copy.
+func (msgs Messages) AnnotationExportWarnings() string {
+	return Catalog.Format(msgs.locale, "annotationExportWarnings", nil)
+}
+
+// AnnotationExportFailed says "Export failed: {error}"
+// in the language the app shows.
+//
+// The export report after a failure.
+func AnnotationExportFailed(error string) string {
+	return Catalog.Say("annotationExportFailed", map[string]any{"error": error})
+}
+
+// AnnotationExportFailed says "Export failed: {error}"
+// in the language of msgs.
+//
+// The export report after a failure.
+func (msgs Messages) AnnotationExportFailed(error string) string {
+	return Catalog.Format(msgs.locale, "annotationExportFailed", map[string]any{"error": error})
+}
+
+// AnnotationExportUnavailable says "Export is not available while the document is loading."
+// in the language the app shows.
+//
+// The export report when the viewer cannot run the export.
+func AnnotationExportUnavailable() string {
+	return Catalog.Say("annotationExportUnavailable", nil)
+}
+
+// AnnotationExportUnavailable says "Export is not available while the document is loading."
+// in the language of msgs.
+//
+// The export report when the viewer cannot run the export.
+func (msgs Messages) AnnotationExportUnavailable() string {
+	return Catalog.Format(msgs.locale, "annotationExportUnavailable", nil)
+}
+
+// AnnotationFileCorrupt says "The annotation file of this document is damaged. It was left untouched and annotations will not be saved."
+// in the language the app shows.
+//
+// The annotations panel for a corrupt companion file.
+func AnnotationFileCorrupt() string {
+	return Catalog.Say("annotationFileCorrupt", nil)
+}
+
+// AnnotationFileCorrupt says "The annotation file of this document is damaged. It was left untouched and annotations will not be saved."
+// in the language of msgs.
+//
+// The annotations panel for a corrupt companion file.
+func (msgs Messages) AnnotationFileCorrupt() string {
+	return Catalog.Format(msgs.locale, "annotationFileCorrupt", nil)
+}
+
+// AnnotationFileUnsupported says "The annotation file of this document was written by a newer GoGoPDF. It was left untouched and annotations will not b…"
+// in the language the app shows.
+//
+// The annotations panel for a companion file version this build cannot
+// read.
+func AnnotationFileUnsupported() string {
+	return Catalog.Say("annotationFileUnsupported", nil)
+}
+
+// AnnotationFileUnsupported says "The annotation file of this document was written by a newer GoGoPDF. It was left untouched and annotations will not b…"
+// in the language of msgs.
+//
+// The annotations panel for a companion file version this build cannot
+// read.
+func (msgs Messages) AnnotationFileUnsupported() string {
+	return Catalog.Format(msgs.locale, "annotationFileUnsupported", nil)
+}
+
+// AnnotationSaveFailed says "Annotations could not be saved: {error}"
+// in the language the app shows.
+//
+// The annotations panel after writing the companion file failed.
+func AnnotationSaveFailed(error string) string {
+	return Catalog.Say("annotationSaveFailed", map[string]any{"error": error})
+}
+
+// AnnotationSaveFailed says "Annotations could not be saved: {error}"
+// in the language of msgs.
+//
+// The annotations panel after writing the companion file failed.
+func (msgs Messages) AnnotationSaveFailed(error string) string {
+	return Catalog.Format(msgs.locale, "annotationSaveFailed", map[string]any{"error": error})
+}
+
+// AnnotationRestored says "Annotations were found in {file} and restored."
+// in the language the app shows.
+//
+// The notice after recovering annotations by content fingerprint.
+func AnnotationRestored(file string) string {
+	return Catalog.Say("annotationRestored", map[string]any{"file": file})
+}
+
+// AnnotationRestored says "Annotations were found in {file} and restored."
+// in the language of msgs.
+//
+// The notice after recovering annotations by content fingerprint.
+func (msgs Messages) AnnotationRestored(file string) string {
+	return Catalog.Format(msgs.locale, "annotationRestored", map[string]any{"file": file})
+}
+
+// AnnotationFingerprintTitle says "Annotations belong to another version"
+// in the language the app shows.
+//
+// The fingerprint mismatch prompt's title.
+func AnnotationFingerprintTitle() string {
+	return Catalog.Say("annotationFingerprintTitle", nil)
+}
+
+// AnnotationFingerprintTitle says "Annotations belong to another version"
+// in the language of msgs.
+//
+// The fingerprint mismatch prompt's title.
+func (msgs Messages) AnnotationFingerprintTitle() string {
+	return Catalog.Format(msgs.locale, "annotationFingerprintTitle", nil)
+}
+
+// AnnotationFingerprintBody says "The annotation file next to this PDF was saved for a different version of the document. Keep its annotations, or disc…"
+// in the language the app shows.
+//
+// The fingerprint mismatch prompt's explanation.
+func AnnotationFingerprintBody() string {
+	return Catalog.Say("annotationFingerprintBody", nil)
+}
+
+// AnnotationFingerprintBody says "The annotation file next to this PDF was saved for a different version of the document. Keep its annotations, or disc…"
+// in the language of msgs.
+//
+// The fingerprint mismatch prompt's explanation.
+func (msgs Messages) AnnotationFingerprintBody() string {
+	return Catalog.Format(msgs.locale, "annotationFingerprintBody", nil)
+}
+
+// AnnotationKeep says "Keep annotations"
+// in the language the app shows.
+//
+// The fingerprint mismatch prompt's choice to keep the annotations.
+func AnnotationKeep() string {
+	return Catalog.Say("annotationKeep", nil)
+}
+
+// AnnotationKeep says "Keep annotations"
+// in the language of msgs.
+//
+// The fingerprint mismatch prompt's choice to keep the annotations.
+func (msgs Messages) AnnotationKeep() string {
+	return Catalog.Format(msgs.locale, "annotationKeep", nil)
+}
+
+// AnnotationDiscard says "Discard"
+// in the language the app shows.
+//
+// The fingerprint mismatch prompt's choice to discard the annotations.
+func AnnotationDiscard() string {
+	return Catalog.Say("annotationDiscard", nil)
+}
+
+// AnnotationDiscard says "Discard"
+// in the language of msgs.
+//
+// The fingerprint mismatch prompt's choice to discard the annotations.
+func (msgs Messages) AnnotationDiscard() string {
+	return Catalog.Format(msgs.locale, "annotationDiscard", nil)
+}
+
+// AnnotationColorYellow says "Yellow"
+// in the language the app shows.
+//
+// The name of the yellow palette colour used by the colour filter.
+func AnnotationColorYellow() string {
+	return Catalog.Say("annotationColorYellow", nil)
+}
+
+// AnnotationColorYellow says "Yellow"
+// in the language of msgs.
+//
+// The name of the yellow palette colour used by the colour filter.
+func (msgs Messages) AnnotationColorYellow() string {
+	return Catalog.Format(msgs.locale, "annotationColorYellow", nil)
+}
+
+// AnnotationColorGreen says "Green"
+// in the language the app shows.
+//
+// The name of the green palette colour used by the colour filter.
+func AnnotationColorGreen() string {
+	return Catalog.Say("annotationColorGreen", nil)
+}
+
+// AnnotationColorGreen says "Green"
+// in the language of msgs.
+//
+// The name of the green palette colour used by the colour filter.
+func (msgs Messages) AnnotationColorGreen() string {
+	return Catalog.Format(msgs.locale, "annotationColorGreen", nil)
+}
+
+// AnnotationColorBlue says "Blue"
+// in the language the app shows.
+//
+// The name of the blue palette colour used by the colour filter.
+func AnnotationColorBlue() string {
+	return Catalog.Say("annotationColorBlue", nil)
+}
+
+// AnnotationColorBlue says "Blue"
+// in the language of msgs.
+//
+// The name of the blue palette colour used by the colour filter.
+func (msgs Messages) AnnotationColorBlue() string {
+	return Catalog.Format(msgs.locale, "annotationColorBlue", nil)
+}
+
+// AnnotationColorPink says "Pink"
+// in the language the app shows.
+//
+// The name of the pink palette colour used by the colour filter.
+func AnnotationColorPink() string {
+	return Catalog.Say("annotationColorPink", nil)
+}
+
+// AnnotationColorPink says "Pink"
+// in the language of msgs.
+//
+// The name of the pink palette colour used by the colour filter.
+func (msgs Messages) AnnotationColorPink() string {
+	return Catalog.Format(msgs.locale, "annotationColorPink", nil)
+}
+
+// AnnotationColorPurple says "Purple"
+// in the language the app shows.
+//
+// The name of the purple palette colour used by the colour filter.
+func AnnotationColorPurple() string {
+	return Catalog.Say("annotationColorPurple", nil)
+}
+
+// AnnotationColorPurple says "Purple"
+// in the language of msgs.
+//
+// The name of the purple palette colour used by the colour filter.
+func (msgs Messages) AnnotationColorPurple() string {
+	return Catalog.Format(msgs.locale, "annotationColorPurple", nil)
+}
+
+// AnnotationColorRed says "Red"
+// in the language the app shows.
+//
+// The name of the red palette colour used by the colour filter.
+func AnnotationColorRed() string {
+	return Catalog.Say("annotationColorRed", nil)
+}
+
+// AnnotationColorRed says "Red"
+// in the language of msgs.
+//
+// The name of the red palette colour used by the colour filter.
+func (msgs Messages) AnnotationColorRed() string {
+	return Catalog.Format(msgs.locale, "annotationColorRed", nil)
+}
+
+// AnnotationReasonLink says "Link annotations belong to the document navigation."
+// in the language the app shows.
+//
+// Why a native Link annotation cannot be imported.
+func AnnotationReasonLink() string {
+	return Catalog.Say("annotationReasonLink", nil)
+}
+
+// AnnotationReasonLink says "Link annotations belong to the document navigation."
+// in the language of msgs.
+//
+// Why a native Link annotation cannot be imported.
+func (msgs Messages) AnnotationReasonLink() string {
+	return Catalog.Format(msgs.locale, "annotationReasonLink", nil)
+}
+
+// AnnotationReasonFreeText says "Free text annotations are not supported."
+// in the language the app shows.
+//
+// Why a native FreeText annotation cannot be imported.
+func AnnotationReasonFreeText() string {
+	return Catalog.Say("annotationReasonFreeText", nil)
+}
+
+// AnnotationReasonFreeText says "Free text annotations are not supported."
+// in the language of msgs.
+//
+// Why a native FreeText annotation cannot be imported.
+func (msgs Messages) AnnotationReasonFreeText() string {
+	return Catalog.Format(msgs.locale, "annotationReasonFreeText", nil)
+}
+
+// AnnotationReasonSquiggly says "Squiggly annotations are not supported."
+// in the language the app shows.
+//
+// Why a native Squiggly annotation cannot be imported.
+func AnnotationReasonSquiggly() string {
+	return Catalog.Say("annotationReasonSquiggly", nil)
+}
+
+// AnnotationReasonSquiggly says "Squiggly annotations are not supported."
+// in the language of msgs.
+//
+// Why a native Squiggly annotation cannot be imported.
+func (msgs Messages) AnnotationReasonSquiggly() string {
+	return Catalog.Format(msgs.locale, "annotationReasonSquiggly", nil)
+}
+
+// AnnotationReasonStamp says "Stamp annotations are not supported."
+// in the language the app shows.
+//
+// Why a native Stamp annotation cannot be imported.
+func AnnotationReasonStamp() string {
+	return Catalog.Say("annotationReasonStamp", nil)
+}
+
+// AnnotationReasonStamp says "Stamp annotations are not supported."
+// in the language of msgs.
+//
+// Why a native Stamp annotation cannot be imported.
+func (msgs Messages) AnnotationReasonStamp() string {
+	return Catalog.Format(msgs.locale, "annotationReasonStamp", nil)
+}
+
+// AnnotationReasonPolygon says "Polygon and polyline annotations are not supported."
+// in the language the app shows.
+//
+// Why native Polygon and PolyLine annotations cannot be imported.
+func AnnotationReasonPolygon() string {
+	return Catalog.Say("annotationReasonPolygon", nil)
+}
+
+// AnnotationReasonPolygon says "Polygon and polyline annotations are not supported."
+// in the language of msgs.
+//
+// Why native Polygon and PolyLine annotations cannot be imported.
+func (msgs Messages) AnnotationReasonPolygon() string {
+	return Catalog.Format(msgs.locale, "annotationReasonPolygon", nil)
+}
+
+// AnnotationReasonCaret says "Caret annotations are not supported."
+// in the language the app shows.
+//
+// Why a native Caret annotation cannot be imported.
+func AnnotationReasonCaret() string {
+	return Catalog.Say("annotationReasonCaret", nil)
+}
+
+// AnnotationReasonCaret says "Caret annotations are not supported."
+// in the language of msgs.
+//
+// Why a native Caret annotation cannot be imported.
+func (msgs Messages) AnnotationReasonCaret() string {
+	return Catalog.Format(msgs.locale, "annotationReasonCaret", nil)
+}
+
+// AnnotationReasonPopup says "Popup annotations belong to their parent annotation."
+// in the language the app shows.
+//
+// Why a native Popup annotation cannot be imported.
+func AnnotationReasonPopup() string {
+	return Catalog.Say("annotationReasonPopup", nil)
+}
+
+// AnnotationReasonPopup says "Popup annotations belong to their parent annotation."
+// in the language of msgs.
+//
+// Why a native Popup annotation cannot be imported.
+func (msgs Messages) AnnotationReasonPopup() string {
+	return Catalog.Format(msgs.locale, "annotationReasonPopup", nil)
+}
+
+// AnnotationReasonUnknown says "The annotation subtype is unknown."
+// in the language the app shows.
+//
+// Why a native annotation of an unknown subtype cannot be imported.
+func AnnotationReasonUnknown() string {
+	return Catalog.Say("annotationReasonUnknown", nil)
+}
+
+// AnnotationReasonUnknown says "The annotation subtype is unknown."
+// in the language of msgs.
+//
+// Why a native annotation of an unknown subtype cannot be imported.
+func (msgs Messages) AnnotationReasonUnknown() string {
+	return Catalog.Format(msgs.locale, "annotationReasonUnknown", nil)
+}
+
+// AnnotationReasonUnsupported says "{type} annotations are not supported."
+// in the language the app shows.
+//
+// Why an annotation subtype outside the known list cannot be imported.
+func AnnotationReasonUnsupported(type_ string) string {
+	return Catalog.Say("annotationReasonUnsupported", map[string]any{"type": type_})
+}
+
+// AnnotationReasonUnsupported says "{type} annotations are not supported."
+// in the language of msgs.
+//
+// Why an annotation subtype outside the known list cannot be imported.
+func (msgs Messages) AnnotationReasonUnsupported(type_ string) string {
+	return Catalog.Format(msgs.locale, "annotationReasonUnsupported", map[string]any{"type": type_})
+}

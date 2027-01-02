@@ -1,7 +1,7 @@
 {
   "name": "GoGoPDF",
   "identifier": "com.gogopdf.viewer",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "license": "MIT",
   "copyright": "Copyright © 2026 GoGoPDF contributors",
   "main": "./app",
