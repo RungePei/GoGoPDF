@@ -55,6 +55,9 @@ func (d *demo) toolbar() {
 				OnClick(d.togglePDFTone)
 		})
 		empty := func() bool { return d.sidebarState().Get().PageCount == 0 }
+		toolbarToggle(locales.AnnotationMode(), iconAnnotations, func() bool { return d.annotOn.Get() }).
+			Disabled(empty).
+			OnClick(d.toggleAnnotationMode)
 		toolbarButton(locales.RotateClockwise(), iconRotateCw).
 			Disabled(empty).
 			OnClick(func() { d.sidebarViewer().SetRotation(d.sidebarState().Peek().Rotation + 1) })

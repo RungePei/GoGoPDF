@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/RungePei/GoGoPDF/internal/annot"
 	"github.com/RungePei/GoGoPDF/locales"
 	"github.com/RungePei/GoGoPDF/pdf"
 	"github.com/egoist/mygo"
@@ -209,6 +210,41 @@ type demo struct {
 	// hiddenThumbs are the pages whose previews the thumbnails panel hides.
 	// They belong to the document the sidebar follows, like the previews.
 	hiddenThumbs *ui.Set[int]
+
+	// Annotations: whether annotation mode is on and which tool is active,
+	// whether the GoGoPDF overlay is hidden, the selected annotation, the
+	// style controls and the per-type default styles they edit, the per-tab
+	// sessions, the annotations panel's filters and rows, and the dialogs'
+	// state.
+	annotInit           bool
+	closing             bool
+	annotOn             *ui.Signal[bool]
+	annotTool           *ui.Signal[string]
+	annotHidden         *ui.Signal[bool]
+	annotSelected       *ui.Signal[string]
+	annotColor          *ui.Signal[annot.Color]
+	annotOpacity        *ui.Signal[float64]
+	annotAppliedColor   annot.Color
+	annotAppliedOpacity float64
+	annotStyles         map[annot.Type]annot.Style
+	annotRev            *ui.Signal[uint64]
+	annotRows           *ui.Memo[[]annotRow]
+	annotFilterType     *ui.Signal[string]
+	annotFilterColor    *ui.Signal[string]
+	annotSearch         *ui.Signal[string]
+	annotSearchField    *ui.TextInputElement
+	annotSessions       map[uint64]*annotSession
+	annotColorOpen      *ui.Signal[bool]
+	annotColorHex       *ui.Signal[string]
+	annotColorErr       *ui.Signal[string]
+	annotEdit           *ui.Signal[string]
+	annotEditText       *ui.Signal[string]
+	annotEditTab        uint64
+	annotFingerprint    *ui.Signal[*annotFingerprintAsk]
+	annotClearAll       *ui.Signal[*annotClearAllAsk]
+	annotExport         *ui.Signal[*annotExportState]
+	annotExportBusy     *ui.Signal[bool]
+	annotExporting      bool
 }
 
 func newDemo() *demo {
@@ -291,6 +327,26 @@ func newDemo() *demo {
 		sidebarHidden:     ui.NewSignal(false),
 		sidebarPane:       ui.NewSignal(readerMain),
 		sidebarCache:      map[readerPane]*sidebarCache{},
+		annotOn:           ui.NewSignal(false),
+		annotTool:         ui.NewSignal(""),
+		annotHidden:       ui.NewSignal(false),
+		annotSelected:     ui.NewSignal(""),
+		annotColor:        ui.NewSignal(annot.DefaultColor(annot.Highlight)),
+		annotOpacity:      ui.NewSignal(annot.DefaultStyle(annot.Highlight).Opacity),
+		annotRev:          ui.NewSignal[uint64](0),
+		annotFilterType:   ui.NewSignal(""),
+		annotFilterColor:  ui.NewSignal(""),
+		annotSearch:       ui.NewSignal(""),
+		annotSessions:     map[uint64]*annotSession{},
+		annotColorOpen:    ui.NewSignal(false),
+		annotColorHex:     ui.NewSignal(""),
+		annotColorErr:     ui.NewSignal(""),
+		annotEdit:         ui.NewSignal(""),
+		annotEditText:     ui.NewSignal(""),
+		annotFingerprint:  ui.NewSignal[*annotFingerprintAsk](nil),
+		annotClearAll:     ui.NewSignal[*annotClearAllAsk](nil),
+		annotExport:       ui.NewSignal[*annotExportState](nil),
+		annotExportBusy:   ui.NewSignal(false),
 	}
 }
 
@@ -343,6 +399,12 @@ func (d *demo) start() {
 	d.updateProxyURL.Set(savedUpdateProxyURL())
 	d.updateLast = savedUpdateLastCheck()
 	d.applyUpdateProxy()
+	// Start with the annotation styles the last run kept; the watchers of the
+	// style controls ignore the initial values.
+	d.annotStyles = savedAnnotationStyles()
+	d.annotAppliedColor = d.annotColor.Peek()
+	d.annotAppliedOpacity = d.annotOpacity.Peek()
+	d.annotInit = true
 	d.window = mygo.NewWindow(mygo.WindowOptions{
 		Title: "GoGoPDF", Width: 1040, Height: 760, MinWidth: 720, MinHeight: 460,
 		// The window keeps its normal bounds and maximized state under this
@@ -360,6 +422,7 @@ func (d *demo) start() {
 	d.window.OnClosed(d.closeReading)
 	d.window.OnClosed(d.saveSession)
 	d.window.OnClosed(d.stopUpdateCheck)
+	d.window.OnClosed(d.closeAnnotations)
 	d.window.OnClosed(d.cancel)
 	d.window.OnFileDrop(d.fileDropped)
 
@@ -393,13 +456,31 @@ func (d *demo) start() {
 }
 
 // viewerOptions are the options of a viewer, whether a tab's or the split
-// viewer. They are the same for every viewer of the window.
-func (d *demo) viewerOptions(_ uint64) pdf.Options {
+// viewer. They are the same for every viewer of the window; id is the tab a
+// tab's viewer belongs to, zero for the split viewer, whose annotations
+// follow the tab the split pane shows.
+func (d *demo) viewerOptions(id uint64) pdf.Options {
 	return pdf.Options{
 		LibraryPath: resourceDir(),
 		OnLink:      func(url string) { _ = mygo.Shell.OpenExternal(url) },
 		PageTone:    d.pageTone,
 		Labels:      viewerLabels(),
+		OnAnnotationCreate: func(a annot.Annotation) {
+			d.annotationCreated(id, a)
+		},
+		OnAnnotationUpdate: func(a annot.Annotation) {
+			d.annotationUpdated(id, a)
+		},
+		OnAnnotationDelete: func(annotationID string) {
+			d.annotationDeleted(id, annotationID)
+		},
+		OnAnnotationEdit: func(annotationID string) {
+			d.annotationEditRequested(id, annotationID)
+		},
+		OnAnnotationSelect: func(annotationID string) {
+			d.annotationSelected(id, annotationID)
+		},
+		OnAnnotationExit: d.annotationExit,
 	}
 }
 
@@ -483,6 +564,9 @@ func (d *demo) chromeHeight() float32 {
 	height := max(ui.Current().TitleBar().Get().Height, float32(tabHeight))
 	if !d.toolbarHidden.Get() {
 		height += toolbarHeight
+		if d.annotOn.Get() {
+			height += annotationBarHeight
+		}
 	}
 	return height
 }
@@ -494,6 +578,7 @@ func (d *demo) view() {
 	}, nil)
 	d.newRecentRows()
 	d.newExplorerRows()
+	d.newAnnotRows()
 	ui.Watch(d.activeTabID, func(id, prev uint64) { d.showTab(id) })
 	// One snapshot of what the status area and the password card show: both
 	// depend on the load state, and the card must agree with the prompt.
@@ -503,6 +588,19 @@ func (d *demo) view() {
 	ui.Shortcut(ui.Cmd, ui.KeyP, d.toggleToolbar)
 	ui.Shortcut(ui.Cmd, ui.KeyO, d.open)
 	ui.Shortcut(ui.Cmd, ui.KeyF, d.openFind)
+	ui.Shortcut(ui.Cmd, ui.KeyZ, d.annotationUndoShortcut)
+	ui.Shortcut(ui.Cmd|ui.Shift, ui.KeyZ, d.annotationRedoShortcut)
+	ui.Shortcut(ui.Cmd, ui.KeyY, d.annotationRedoShortcut)
+	ui.Shortcut(0, ui.KeyEscape, d.annotationEscapeShortcut)
+	// The style controls are signals so the slider and swatches bind to them;
+	// their watchers apply user changes and ignore the programmatic syncs.
+	ui.Watch(d.annotColor.Get, func(c, _ annot.Color) { d.annotColorChanged(c) })
+	ui.Watch(d.annotOpacity.Get, func(v, _ float64) { d.annotOpacityChanged(v) })
+	ui.Watch(d.annotFingerprint.Get, func(ask, prev *annotFingerprintAsk) {
+		if ask == nil && prev != nil && !prev.resolved {
+			d.annotationFingerprintDismissed(prev)
+		}
+	})
 
 	accent := accentAt(d.accent.Peek())
 	light := readerChrome(ui.LightTheme(), accent)
@@ -577,8 +675,14 @@ func (d *demo) view() {
 		ui.Column().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Width(s.Fill), s.ZIndex(10)).Children(func() {
 			d.tabBar()
 			ui.Show(func() bool { return !d.toolbarHidden.Get() }, d.toolbarRow)
+			ui.Show(func() bool { return !d.toolbarHidden.Get() && d.annotOn.Get() }, d.annotationBar)
 		})
 	})
 	d.settingsDialog()
 	d.updateDialog()
+	d.annotationEditDialog()
+	d.annotationColorDialog()
+	d.annotationExportDialog()
+	d.annotationFingerprintDialog()
+	d.annotationClearAllDialog()
 }
