@@ -6,6 +6,25 @@ All notable changes to GoGoPDF are documented here. The format follows
 version are the `CHANGELOG.md` section of that version; the update window
 shows them.
 
+## [Unreleased]
+
+### Added
+
+- Annotation tools: highlight, underline, strikeout, text notes, rectangles,
+  ellipses, lines, arrows and freehand ink, with live preview, selection,
+  moving, resizing and deletion on the page.
+- Annotation toolbar row with colours, opacity, undo and redo, and an
+  annotations panel with search, type and colour filters, page grouping,
+  navigation, editing and deletion; per-tab undo history with keyboard
+  shortcuts; per-type default styles kept between launches.
+- Companion-file storage next to the PDF (`<name>.pdf.GoGoPDF.json`),
+  debounced atomic saves, fingerprint checks, keep-or-discard prompt for a
+  changed PDF, recovery after moving or renaming a PDF, and untouched damaged
+  or newer-version files.
+- Reading, importing and exporting native PDF annotations; Line and Arrow are
+  skipped in exports because PDFium cannot create them and PDF has no Arrow
+  subtype, and are listed in the export report.
+
 ## [0.1.1]
 
 ### Fixed
