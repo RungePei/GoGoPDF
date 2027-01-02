@@ -6,7 +6,7 @@ All notable changes to GoGoPDF are documented here. The format follows
 version are the `CHANGELOG.md` section of that version; the update window
 shows them.
 
-## [Unreleased]
+## [0.2.0]
 
 ### Added
 
@@ -24,6 +24,23 @@ shows them.
 - Reading, importing and exporting native PDF annotations; Line and Arrow are
   skipped in exports because PDFium cannot create them and PDF has no Arrow
   subtype, and are listed in the export report.
+
+## [0.1.4]
+
+### Changed
+
+- Make the settings dialog taller by default.
+- Prefix the About version with a `V`.
+
+### Fixed
+
+- Keep overlay glass dividers visible in the light theme.
+- Bring the running window to the foreground when a later launch opens a file.
+- Pin the installer target in the cached update download test so it passes on
+  Linux runners.
+- Verify the release tag against `mygo.json`, require the matching
+  `CHANGELOG.md` section and reject update manifests with another version
+  during packaging.
 
 ## [0.1.1]
 
