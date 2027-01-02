@@ -6,6 +6,7 @@ import (
 	"context"
 	"math"
 
+	"github.com/RungePei/GoGoPDF/internal/annot"
 	"github.com/RungePei/GoGoPDF/internal/pdfium"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -116,6 +117,32 @@ type Viewer struct {
 	selection     textRange
 	pointer       pointerDrag
 	hasSelection  bool
+
+	// Annotation overlay and interaction state. The annotations belong to the
+	// application, which pushes a copy through SetAnnotations; the viewer only
+	// draws them and reports gestures through the Options callbacks.
+	annotList     []annot.Annotation
+	annotGeom     map[int]annot.PageGeometry
+	annotMode     AnnotationMode
+	annotSelected string
+	annotHover    string
+	annotHidden   bool
+	annotGesture  *annotGesture
+	// annotRev counts annotation overlay changes so visible pages repaint.
+	annotRev uint64
+	// Async annotation document jobs: page geometry, native reading, export.
+	geometryID     uint64
+	cancelGeometry context.CancelFunc
+	nativeID       uint64
+	cancelNative   context.CancelFunc
+	exportID       uint64
+	cancelExport   context.CancelFunc
+	// Drawing baselines of markup annotation rects, read off the text
+	// placement: some embedded fonts misreport their vertical extent, which
+	// shifts the boxes the rects are built from above or below the glyphs.
+	markupID     uint64
+	cancelMarkup context.CancelFunc
+	annotMetrics map[string]*annotLineMetrics
 }
 
 type pageNodeKey struct {
@@ -134,6 +161,12 @@ type pageNode struct {
 	pass       int
 	painted    pagePaintState
 	hasPainted bool
+	// tipEl is an input-passive hover target placed over the annotation under
+	// the pointer that carries a comment, so MyGo's native tooltip shows it
+	// without changing the page's own press target.
+	tipEl   ui.Element
+	tipText *ui.Signal[string]
+	tipOn   bool
 }
 
 type pagePaintState struct {
@@ -158,6 +191,7 @@ type pagePaintState struct {
 	hasSel   bool
 	selFirst textPoint
 	selLast  textPoint
+	annotRev uint64
 }
 
 type linkNode struct {
@@ -235,6 +269,7 @@ func (v *Viewer) finishLoad(doc *document, plan loadPlan, frames []*pageFrame, e
 	v.pendingNavigation, v.dimensionErrors = nil, nil
 	v.worker.startDimensions(plan, v.docContext)
 	v.hasSelection, v.pointer = false, pointerDrag{}
+	v.resetAnnotationState()
 	v.layout = plan.layout
 	scrollX := min(v.scrollX, max(0, v.layout.Width-v.width))
 	v.setScroll(scrollX, plan.y)
@@ -304,6 +339,7 @@ func (v *Viewer) clearDocument() {
 	v.setScroll(0, 0)
 	v.lastScrollY, v.scrollingUp = 0, false
 	v.hasSelection, v.pointer = false, pointerDrag{}
+	v.resetAnnotationState()
 	clear(v.cache)
 	v.clearTiles()
 	v.clearPreviews()

@@ -117,6 +117,10 @@ type worker struct {
 	find           *findJob
 	findAll        *findAllJob
 	thumbnail      *thumbnailJob
+	geometries     *pageGeometriesJob
+	nativeRead     *nativeAnnotationsJob
+	nativeExport   *nativeExportJob
+	markupMetrics  *markupMetricsJob
 }
 
 func (w *worker) signal() {
@@ -131,6 +135,7 @@ func (w *worker) submitLoad(job *loadJob) {
 	previous := w.load
 	w.load = job
 	w.outline, w.find, w.findAll, w.thumbnail = nil, nil, nil, nil
+	w.geometries, w.nativeRead, w.nativeExport, w.markupMetrics = nil, nil, nil, nil
 	w.mu.Unlock()
 	previous.releaseSource()
 	w.signal()
@@ -181,6 +186,7 @@ func (w *worker) reset() {
 	w.load, w.copy, w.pages, w.metadata = nil, nil, nil, nil
 	w.dimensions = nil
 	w.outline, w.find, w.findAll, w.thumbnail = nil, nil, nil, nil
+	w.geometries, w.nativeRead, w.nativeExport, w.markupMetrics = nil, nil, nil, nil
 	w.missingBitmaps = 0
 	if w.cancelPage != nil {
 		w.cancelPage()
@@ -195,19 +201,23 @@ func (w *worker) shouldReadMetadata() bool {
 }
 
 type workerTask struct {
-	load       *loadJob
-	copy       *copyJob
-	clear      bool
-	page       rasterKey
-	metadata   geometryKey
-	size       geometryKey
-	outline    *outlineJob
-	find       *findJob
-	findAll    *findAllJob
-	thumbnail  *thumbnailJob
-	ctx        context.Context
-	background bool
-	tone       PageTone
+	load         *loadJob
+	copy         *copyJob
+	clear        bool
+	page         rasterKey
+	metadata     geometryKey
+	size         geometryKey
+	outline      *outlineJob
+	find         *findJob
+	findAll      *findAllJob
+	thumbnail    *thumbnailJob
+	geometries   *pageGeometriesJob
+	nativeRead   *nativeAnnotationsJob
+	nativeExport *nativeExportJob
+	metrics      *markupMetricsJob
+	ctx          context.Context
+	background   bool
+	tone         PageTone
 }
 
 func (w *worker) next() (task workerTask) {
@@ -239,6 +249,14 @@ func (w *worker) next() (task workerTask) {
 		// A preview is one shot: consumed here, so the worker waits for the
 		// next request instead of picking the finished or retired job again.
 		task.thumbnail, w.thumbnail = w.thumbnail, nil
+	case w.geometries != nil:
+		task.geometries, w.geometries = w.geometries, nil
+	case w.nativeRead != nil:
+		task.nativeRead, w.nativeRead = w.nativeRead, nil
+	case w.nativeExport != nil:
+		task.nativeExport, w.nativeExport = w.nativeExport, nil
+	case w.markupMetrics != nil:
+		task.metrics, w.markupMetrics = w.markupMetrics, nil
 	case len(w.pages) > 0:
 		w.nextRaster(&task)
 	case w.dimensions.hasPrefetch() || w.dimensions.hasBackground():
@@ -353,6 +371,14 @@ func (v *Viewer) run() {
 			v.readFindAllStep(e, doc, task.findAll)
 		case task.thumbnail != nil:
 			v.readThumbnail(e, doc, task.thumbnail)
+		case task.geometries != nil:
+			v.readPageGeometries(e, doc, task.geometries)
+		case task.nativeRead != nil:
+			v.readNativeAnnotations(e, doc, task.nativeRead)
+		case task.nativeExport != nil:
+			v.readNativeExport(e, doc, task.nativeExport)
+		case task.metrics != nil:
+			v.readMarkupMetrics(e, doc, task.metrics)
 		case task.ctx != nil:
 			v.renderPage(e, doc, task.page, task.ctx, task.background, task.tone)
 		default:

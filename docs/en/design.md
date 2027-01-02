@@ -14,15 +14,16 @@ decisions in [ADR 0001](adr/0001-go-pdfium-multi-threaded.md),
 | Location | Responsibility |
 | --- | --- |
 | [`pdf`](../../pdf) | Viewer implementation: window-thread state, MyGo view and input, bitmap caches and worker scheduling |
+| [`internal/annot`](../../internal/annot) | Annotation model, PDF-to-viewer coordinate mapping, per-document undo history, companion-file store and native-annotation mapping |
 | [`internal/layout`](../../internal/layout) | Page size indexing, viewport geometry and reading positions |
 | [`internal/render`](../../internal/render) | Shared page dimensions, raster keys, resolution limits and budgets |
-| [`internal/pdfium`](../../internal/pdfium) | `go-pdfium` multi-threaded adapter: pool, handles, rasterization, text and metadata |
+| [`internal/pdfium`](../../internal/pdfium) | `go-pdfium` multi-threaded adapter: pool, handles, rasterization, text, metadata, page geometry and native annotations |
 | [`cmd/pdfium-worker`](../../cmd/pdfium-worker) | Worker process entry: `worker.StartWorker(nil)` |
-| [`app`](../../app) | Application shell: file opening, toolbar, navigation sidebar, search UI and settings |
+| [`app`](../../app) | Application shell: file opening, toolbar, navigation sidebar, search UI, annotation tools and settings |
 | [`locales`](../../locales) | Message catalogs of the shell's text in English and Simplified Chinese, with the generated accessors |
 
-`pdf` uses the three internal packages. `internal/layout` and `internal/render`
-have no UI or PDFium dependency.
+`pdf` uses the internal packages. `internal/layout`, `internal/render` and
+`internal/annot` have no UI or PDFium dependency.
 
 ## Visual system
 
@@ -180,6 +181,15 @@ the convenience requests `RenderPageInDPI` and `RenderPageInPixels`; a tile is
 a `requests.RenderPageCrop` rectangle in page points, and every response calls
 `Cleanup`. Progressive rendering is not available in this mode.
 
+`RenderPageInDPI` renders on an integer-DPI grid (`dpi/72` pixels per point),
+while the viewer paints full pages and tiles onto the exact `key.Size` pixel
+grid. Because rounded layout dimensions make those scales differ slightly,
+copying pixels directly would stretch page content against PDF-space overlays
+by a pixel or more towards the bottom of a page. `Render` therefore renders at
+an integer DPI at least as dense as the target grid, compensates for PDFium's
+integer crop rounding on tiles, and resamples with pixel-center-aligned
+bilinear filtering to the exact target size.
+
 `LoadFile` is the cheap open for a local document: only the path crosses the
 RPC, and `FPDF_LoadDocument` reads the file and keeps its own handle in the
 worker process, so no copy of the document enters the application heap or the
@@ -250,6 +260,172 @@ visible work. Layout, selection, links, destinations and search highlights
 share page coordinates. Viewer rotation is relative to the intrinsic page
 orientation and uses clockwise quarter turns; a new document resets it and a
 refresh preserves it.
+
+## Annotations
+
+GoGoPDF keeps its annotations in its own model and draws them in an overlay
+over the pages; the PDF file is never modified except when the user asks for an
+exported copy. The application owns the annotation list, selection, undo
+history and persistence. The viewer displays the list, turns pointer input into
+annotation gestures while annotation mode is on and paints the overlay.
+
+**Domain model.** `internal/annot` has no UI or PDFium dependency. An
+`Annotation` has an ID, a zero-based page, one of nine types (`Highlight`,
+`Underline`, `Strikeout`, `TextNote`, `Rectangle`, `Ellipse`, `Line`, `Arrow`,
+`Ink`), `Geometry`, `Style` (RGB colour, opacity, width), `Content` and
+timestamps. Text markup uses one rectangle per text line; shapes use one
+rectangle; line and arrow use endpoints; ink uses one or more point paths; a
+text note uses an anchor point. `Validate` rejects empty or malformed geometry,
+`Hit` performs hit testing in PDF space and `Clone` deep-copies. The six
+palette colours are yellow, green, blue, pink, purple and red; each type has a
+default colour and style, and the opacity range is 0.15–0.8 for highlights and
+0.2–1.0 for every other type. Changing a type's default style in the toolbar
+updates the default kept in the preferences key `annotation-styles`.
+
+**Coordinates.** Annotation geometry is stored only in PDF page user space
+(points, origin at the page's bottom-left, unrotated). `PageGeometry` records a
+page's visible box and intrinsic rotation: `internal/pdfium` reads the visible
+box from `FPDF_GetPageBoundingBox`, falling back to the media box, and the
+intrinsic `/Rotate` as clockwise quarter turns. `PDFToPage` and `PageToPDF`
+map user space to the unrotated page frame and back; the viewer's own rotation
+is applied on top as a quarter turn, and the layout converts page points to
+content pixels. Pointer input travels the reverse path. Stored coordinates
+therefore never depend on zoom, rotation, DPI, window size or page layout, so
+zooming, rotating or changing the page view and window size cannot move an
+annotation. Text markup gets its rectangles from PDFium character boxes
+(`FPDFText_GetCharBox`, also in unrotated user space), merging characters on a
+line into one rectangle and keeping one rectangle per line across a multi-line
+selection. A markup drag may start in the narrow gap between two glyphs of a
+line, where the nearest glyph on that line anchors the selection. Underlines
+and strikeouts draw relative to the line's baseline and effective font size,
+read off the text's placement (`FPDFText_GetCharOrigin`, and
+`FPDFText_GetFontSize` multiplied by the vertical scale of `FPDFText_GetMatrix`,
+fetched per markup rect on the worker; space-like characters with degenerate
+boxes borrow the size of a nearby glyph on the same baseline): some embedded
+fonts misreport their vertical extent or scale their glyphs through the text
+matrix, which shifts their character boxes or `Tf` size away from the drawn
+glyphs, while the placement stays put. Without a measurement the line falls back to
+the rect fractions, and because both endpoints map from one PDF-space
+horizontal, a rotated view draws the line along the glyphs.
+
+**Viewer.** `pdf` keeps the displayed annotations as a copy of the list the
+application passes to `SetAnnotations` and repaints the overlay when its
+revision or page geometry changes. Only visible pages and their neighbours
+paint. `AnnotationMode{Active, Tool, Style}` switches input ownership between
+reading and annotations: while annotation mode is off, pointer input selects
+text and follows links as before; while it is on, the viewer creates, moves,
+resizes or deletes annotations and reports gestures through the `Options`
+callbacks (`OnAnnotationCreate`, `OnAnnotationUpdate`, `OnAnnotationDelete`,
+`OnAnnotationEdit`, `OnAnnotationSelect` and `OnAnnotationExit`); the
+application assigns IDs, records history and persists. `Escape` cancels an
+active gesture, then clears the selection, then asks the application to leave
+the active tool and the mode. Pushing a new default `Style` for the same active
+tool keeps the current selection and gesture, so picking a colour while an
+annotation is selected updates both that annotation and the next one drawn;
+`Delete` or `Backspace` removes the selection and
+a double click on a text note asks for its editor. Pressing a spot away from a
+selected annotation clears it; with a creation tool still active the press
+also drops the previous selection so a click without a drag creates nothing
+and a drag starts the next annotation. The application flushes pending
+companion writes when a selection is dropped (`OnAnnotationSelect("")`). Hiding the overlay clears
+the selection and stops painting GoGoPDF annotations; native PDF annotations
+belong to the rendered page bitmap and stay visible. The page raster carries
+`FPDF_RENDER_FLAG_ANNOT`, so an overlay is drawn above it without altering the
+document.
+
+**Asynchronous reads and exports.** `ReadPageGeometries`,
+`ReadNativeAnnotations` and `ExportNativeAnnotations` run in the PDFium worker
+and deliver their result on the window thread. A newer request of the same
+kind, a document load, `Clear` or `Close` retires an earlier request; the
+callback runs only while the request generation and displayed document
+generation still match. The application attaches each tab's annotation session
+to the document generation shown by its viewer, and requests the page geometry
+and native annotations once per document generation.
+
+**Native PDF annotations.** `internal/pdfium` reads the annotations stored in
+the PDF from a private second handle to the same source, so reading a colour
+from an annotation with an appearance stream (which requires clearing that
+stream in PDFium) never changes the displayed document. Every page annotation
+is reported with its subtype, rectangle, colour, opacity, border width,
+content, author and importability. Subtypes GoGoPDF does not model, such as
+`Link`, `FreeText`, `Stamp`, `Polygon`, `PolyLine`, `Squiggly`, `Caret` and
+`Popup`, are reported as not importable with a reason. Export opens a private
+copy, adds the supported types as native annotations (highlight, underline,
+strikeout, text note as `Text`, rectangle as `Square`, ellipse as `Circle`,
+ink as `Ink`), clears and writes the copy with `FPDF_SaveAsCopy` without an
+incremental update, and returns a report of exported items, skipped items and
+warnings; the displayed document and the original file are not modified.
+PDFium cannot create native `Line` annotations and PDF has no `Arrow` subtype,
+so `Line` and `Arrow` are skipped and listed in the report with their reason
+instead of being approximated with another subtype. Existing native annotations
+stay read-only in GoGoPDF: editing an annotation that relies on an appearance
+stream does not refresh its rendering in the multi-threaded worker, so the
+application imports a native annotation into its own model before it can edit
+it.
+
+**Companion store.** Annotations are saved next to the PDF in a companion file
+named `<pdf path>.GoGoPDF.json` (`example.pdf` uses
+`example.pdf.GoGoPDF.json`). The file is JSON with `version` (currently 1),
+`document` (`fingerprint`, `name`, `pages`, `size`), `annotations` and
+`savedAt`; the fingerprint is a SHA-256 of the PDF bytes. Writes are atomic
+(temporary file, then rename) and leave the PDF untouched. Changes are debounced
+by 600 ms and flushed when a tab or the window closes; each tab owns its own
+session, document and history, so tabs never share undo steps. On open, the
+application computes the PDF's fingerprint off the window thread and loads the
+companion file only when its fingerprint matches. A companion file saved for
+another version of the PDF opens a keep-or-discard prompt; keeping loads its
+annotations under the current fingerprint and saves them again, discarding
+leaves the old file untouched until the session saves. When a PDF is moved or
+renamed within its folder, a companion file carrying its fingerprint is found
+by scanning the folder, loaded and saved at the new path. A corrupt companion
+file or one written by a newer store version is reported in the annotations
+panel and left untouched: the session does not save over it. The embedded
+sample has no path and never writes a companion file.
+
+**Shell.** A toolbar toggle turns annotation mode on and off; while it is on, a
+second toolbar row above the pages centres the select tool, the nine creation
+tools, the six palette swatches, the custom-colour dialog button, the opacity
+slider of the target type's remembered default style, the undo and redo
+buttons and, at the row's end, the switch hiding the overlay. The
+**Annotations** panel in the navigation rail has a search field, type and
+colour filters, annotations grouped under page headings with go-to, edit and
+delete actions, a section of native PDF annotations with per-item and
+import-all actions, and an export action that asks for the destination of an
+annotated copy and shows the export report or error. The edit dialog changes
+the annotation's comment and opens by itself for a newly placed text note; for
+non-note types it labels and describes the field as a PDF comment (`Content`,
+exported to `/Contents`) because that text is never painted into the page
+bitmap. Pressing outside the edit dialog panel saves the typed comment and
+clears the selection frame (`panel.OnPressOutside` runs after `DialogFor` has
+dismissed the dialog, so `Escape` and the **Cancel** button still discard, and
+the in-panel **Save** button never triggers it, and `annotEditTab` is read at
+press time rather than captured before `openAnnotationEdit` sets it). The
+panel title's `panelFrame` action is a `iconTrash2` `iconButton` disabled when
+the sidebar session has no loaded GoGoPDF annotations; it opens a `DialogFor`
+over `annotClearAll` (`*annotClearAllAsk`, pinning `tab` and `count` so the
+confirmation always applies to the session that opened it and closes if that
+tab is dropped). Confirming calls `Document.Clear`, which empties the list as
+one undoable history step (unlike `Replace`, which resets history), closes any
+open comment editor of that tab without saving, clears the selection through
+`annotClearSelection`, runs `annotChanged` and immediately flushes with
+`annotFlush`. Native PDF annotations are untouched, and Escape, an outside
+press or Cancel only nil the signal. In reading mode or the select tool, resting the pointer on an
+annotation with non-empty trimmed `Content` shows it in a native follow-pointer
+`Tooltip` anchored to a small hover-only child box placed over the annotation's
+page-local screen rect (presses still resolve to the page `Box`, moves still
+reach its `OnPointerMove` through `track`, and `Hidden` is toggled directly
+before `Place` so the anchor is hit-testable in the same event turn). Creation
+tools, active gestures, hidden overlays, page exit and annotation or mode
+changes suppress or clear it. The
+custom-colour dialog accepts `#RGB` or `#RRGGBB`, and the fingerprint prompt
+asks whether to keep or discard annotations of another document version.
+`Cmd`/`Ctrl`+`Z`, `Cmd`/`Ctrl`+`Shift`+`Z` and `Ctrl`+`Y` undo and redo the
+annotations of the tab the sidebar follows, leaving a focused text field its
+own keys. A window `Escape` shortcut clears the selection, leaves the creation
+tool and then leaves annotation mode when the focus is outside the viewer;
+dialogs, flyouts and focused text fields keep the key. Native annotations that
+cannot be imported show their reason in the shell's language. Dialogs and
+controls follow the shell's styles, themes, Lucide icons and message catalogs.
 
 ## Navigation and accessibility
 

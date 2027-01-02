@@ -87,6 +87,9 @@ func TestIconRegistryHasLucideIcons(t *testing.T) {
 		iconKeyRound, iconArrowUp, iconArrowDown, iconSun, iconMoon, iconContrast,
 		iconDownload, iconPackageCheck, iconMonitor, iconRefreshCw, iconGlobe,
 		iconInfo,
+		iconAnnotations, iconSelect, iconHighlight, iconUnderline, iconStrikeout,
+		iconTextNote, iconCircle, iconLine, iconArrowUpRight, iconPencil,
+		iconUndo, iconRedo, iconFileDown, iconFileUp,
 	} {
 		svg := icon(name)
 		if w, h := svg.Size(); w != 24 || h != 24 {
@@ -96,8 +99,8 @@ func TestIconRegistryHasLucideIcons(t *testing.T) {
 			t.Errorf("icon %q has unsupported SVG: %v", name, unsupported)
 		}
 	}
-	if len(iconRegistry) != 43 {
-		t.Errorf("icon registry has %d icons, want 43", len(iconRegistry))
+	if len(iconRegistry) != 57 {
+		t.Errorf("icon registry has %d icons, want 57", len(iconRegistry))
 	}
 }
 

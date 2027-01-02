@@ -782,5 +782,381 @@
   "pdfNotProtected": "This PDF is not password protected.",
   "@pdfNotProtected": {
     "description": "The remove-password dialog for a document without a security handler."
+  },
+  "annotations": "Annotations",
+  "@annotations": {
+    "description": "The annotations panel, and its icon in the rail."
+  },
+  "annotationTools": "Annotation tools",
+  "@annotationTools": {
+    "description": "The annotation bar under the toolbar, as assistive technology reads it."
+  },
+  "annotationMode": "Annotate",
+  "@annotationMode": {
+    "description": "The toolbar toggle that turns annotation mode on and off."
+  },
+  "annotationSelectTool": "Select",
+  "@annotationSelectTool": {
+    "description": "The tool that selects, moves and resizes existing annotations."
+  },
+  "annotationHighlight": "Highlight",
+  "@annotationHighlight": {
+    "description": "The text markup tool that highlights selected text."
+  },
+  "annotationUnderline": "Underline",
+  "@annotationUnderline": {
+    "description": "The text markup tool that underlines selected text."
+  },
+  "annotationStrikeout": "Strike out",
+  "@annotationStrikeout": {
+    "description": "The text markup tool that strikes through selected text."
+  },
+  "annotationTextNote": "Note",
+  "@annotationTextNote": {
+    "description": "The tool that places a text note on the page."
+  },
+  "annotationRectangle": "Rectangle",
+  "@annotationRectangle": {
+    "description": "The shape tool that draws a rectangle."
+  },
+  "annotationEllipse": "Ellipse",
+  "@annotationEllipse": {
+    "description": "The shape tool that draws an ellipse."
+  },
+  "annotationLine": "Line",
+  "@annotationLine": {
+    "description": "The shape tool that draws a straight line."
+  },
+  "annotationArrow": "Arrow",
+  "@annotationArrow": {
+    "description": "The shape tool that draws an arrow."
+  },
+  "annotationInk": "Ink",
+  "@annotationInk": {
+    "description": "The freehand drawing tool."
+  },
+  "annotationUndo": "Undo",
+  "@annotationUndo": {
+    "description": "The toolbar button undoing the last annotation change."
+  },
+  "annotationRedo": "Redo",
+  "@annotationRedo": {
+    "description": "The toolbar button redoing the last undone annotation change."
+  },
+  "annotationHide": "Hide annotations",
+  "@annotationHide": {
+    "description": "The button hiding all GoGoPDF annotations."
+  },
+  "annotationShow": "Show annotations",
+  "@annotationShow": {
+    "description": "The button showing all GoGoPDF annotations."
+  },
+  "annotationColor": "Colour",
+  "@annotationColor": {
+    "description": "The annotation colour, as the toolbar's swatches are named."
+  },
+  "annotationOpacity": "Opacity",
+  "@annotationOpacity": {
+    "description": "The slider setting an annotation's opacity."
+  },
+  "annotationCustomColor": "Custom colour…",
+  "@annotationCustomColor": {
+    "description": "The button opening the custom colour dialog."
+  },
+  "annotationCustomColorTitle": "Custom colour",
+  "@annotationCustomColorTitle": {
+    "description": "The title of the custom colour dialog."
+  },
+  "annotationColorHex": "Hex colour",
+  "@annotationColorHex": {
+    "description": "The field entering a colour as #RRGGBB."
+  },
+  "annotationColorHexPlaceholder": "#4F7CFF",
+  "@annotationColorHexPlaceholder": {
+    "description": "The placeholder of the hex colour field."
+  },
+  "annotationInvalidColor": "Enter a colour as #RRGGBB.",
+  "@annotationInvalidColor": {
+    "description": "The custom colour dialog after an invalid entry."
+  },
+  "annotationApply": "Apply",
+  "@annotationApply": {
+    "description": "The button applying the custom colour."
+  },
+  "annotationFilterType": "Filter by type",
+  "@annotationFilterType": {
+    "description": "The control choosing which annotation types the panel lists."
+  },
+  "annotationFilterColor": "Filter by colour",
+  "@annotationFilterColor": {
+    "description": "The control choosing which annotation colours the panel lists."
+  },
+  "annotationAllTypes": "All types",
+  "@annotationAllTypes": {
+    "description": "The type filter entry that lists every annotation type."
+  },
+  "annotationAllColors": "All colours",
+  "@annotationAllColors": {
+    "description": "The colour filter entry that lists every colour."
+  },
+  "annotationSearch": "Search annotations",
+  "@annotationSearch": {
+    "description": "The search field of the annotations panel."
+  },
+  "annotationSearchPlaceholder": "Search annotations",
+  "@annotationSearchPlaceholder": {
+    "description": "The placeholder of the annotations panel's search field."
+  },
+  "annotationEmpty": "No annotations in this document yet.",
+  "@annotationEmpty": {
+    "description": "The annotations panel while the document has none."
+  },
+  "annotationNoMatches": "No annotations match the filters.",
+  "@annotationNoMatches": {
+    "description": "The annotations panel when its filters hide every annotation."
+  },
+  "annotationGoTo": "Go to annotation",
+  "@annotationGoTo": {
+    "description": "The action revealing an annotation's page and selecting it."
+  },
+  "annotationEdit": "Edit annotation",
+  "@annotationEdit": {
+    "description": "The action opening the comment editor of an annotation."
+  },
+  "annotationDelete": "Delete annotation",
+  "@annotationDelete": {
+    "description": "The action deleting an annotation."
+  },
+  "annotationClearAll": "Delete all annotations",
+  "@annotationClearAll": {
+    "description": "The annotations panel title action that asks to delete all GoGoPDF annotations."
+  },
+  "annotationClearAllTitle": "Delete all annotations?",
+  "@annotationClearAllTitle": {
+    "description": "The title of the confirmation dialog for deleting all annotations."
+  },
+  "annotationClearAllBody": "Delete all {count} GoGoPDF annotations in this document and write the change to its annotation file now? Annotations embedded in the PDF itself are not affected. You can undo this in the current session.",
+  "@annotationClearAllBody": {
+    "description": "The explanation in the delete-all confirmation dialog.",
+    "placeholders": {
+      "count": { "type": "int", "example": "5" }
+    }
+  },
+  "annotationClearAllConfirm": "Delete all",
+  "@annotationClearAllConfirm": {
+    "description": "The confirmation button that deletes all GoGoPDF annotations."
+  },
+  "annotationEditTitle": "Edit annotation",
+  "@annotationEditTitle": {
+    "description": "The title of the comment editor dialog."
+  },
+  "annotationComment": "Comment",
+  "@annotationComment": {
+    "description": "The label of the comment field of the editor."
+  },
+  "annotationCommentPlaceholder": "Add a comment…",
+  "@annotationCommentPlaceholder": {
+    "description": "The placeholder of the comment field of the editor."
+  },
+  "annotationNotePlaceholder": "Write a note…",
+  "@annotationNotePlaceholder": {
+    "description": "The placeholder of the comment field for a text note."
+  },
+  "annotationReviewComment": "PDF comment",
+  "@annotationReviewComment": {
+    "description": "The label of the attached comment field for non-note annotations."
+  },
+  "annotationReviewCommentPlaceholder": "Add a comment…",
+  "@annotationReviewCommentPlaceholder": {
+    "description": "The placeholder of the attached comment field for non-note annotations."
+  },
+  "annotationReviewCommentHint": "Shown when hovering over the annotation and exported as a PDF comment; not drawn on the page.",
+  "@annotationReviewCommentHint": {
+    "description": "Explains where a non-note annotation's attached comment appears."
+  },
+  "annotationSave": "Save",
+  "@annotationSave": {
+    "description": "The button saving the annotation comment."
+  },
+  "annotationNative": "Annotations in the PDF",
+  "@annotationNative": {
+    "description": "The heading of the PDF's own annotations section of the panel."
+  },
+  "annotationImport": "Import",
+  "@annotationImport": {
+    "description": "The action importing one native PDF annotation into GoGoPDF annotations."
+  },
+  "annotationImportAll": "Import all",
+  "@annotationImportAll": {
+    "description": "The action importing every importable native PDF annotation."
+  },
+  "annotationNotImportable": "Not importable: {reason}",
+  "@annotationNotImportable": {
+    "description": "A native annotation GoGoPDF cannot import, with the domain's reason.",
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "annotationImported": "Imported {count} annotations.",
+  "@annotationImported": {
+    "description": "The notice after importing native PDF annotations.",
+    "placeholders": {
+      "count": { "type": "int", "example": "3" }
+    }
+  },
+  "annotationExport": "Export PDF copy…",
+  "@annotationExport": {
+    "description": "The action exporting annotations as native PDF annotations into a copy."
+  },
+  "annotationExportTitle": "Annotations exported",
+  "@annotationExportTitle": {
+    "description": "The title of the export report dialog."
+  },
+  "annotationExportDone": "Exported {count} annotations to {name}.",
+  "@annotationExportDone": {
+    "description": "The export report naming how many annotations were written and the copy's file name.",
+    "placeholders": {
+      "count": { "type": "int", "example": "5" },
+      "name": { "type": "String" }
+    }
+  },
+  "annotationExportSkipped": "Not exported",
+  "@annotationExportSkipped": {
+    "description": "The heading above the annotations left out of an exported PDF copy."
+  },
+  "annotationExportSkippedItem": "{type} on page {page}: {reason}",
+  "@annotationExportSkippedItem": {
+    "description": "One annotation left out of an exported PDF copy.",
+    "placeholders": {
+      "type": { "type": "String" },
+      "page": { "type": "int", "example": "2" },
+      "reason": { "type": "String" }
+    }
+  },
+  "annotationSkipLine": "PDF native annotations have no Line subtype that PDFium can create.",
+  "@annotationSkipLine": {
+    "description": "Why a line annotation is not exported."
+  },
+  "annotationSkipArrow": "PDF native annotations have no Arrow subtype.",
+  "@annotationSkipArrow": {
+    "description": "Why an arrow annotation is not exported."
+  },
+  "annotationExportWarnings": "Warnings",
+  "@annotationExportWarnings": {
+    "description": "The heading above the warnings of an exported PDF copy."
+  },
+  "annotationExportFailed": "Export failed: {error}",
+  "@annotationExportFailed": {
+    "description": "The export report after a failure.",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "annotationExportUnavailable": "Export is not available while the document is loading.",
+  "@annotationExportUnavailable": {
+    "description": "The export report when the viewer cannot run the export."
+  },
+  "annotationFileCorrupt": "The annotation file of this document is damaged. It was left untouched and annotations will not be saved.",
+  "@annotationFileCorrupt": {
+    "description": "The annotations panel for a corrupt companion file."
+  },
+  "annotationFileUnsupported": "The annotation file of this document was written by a newer GoGoPDF. It was left untouched and annotations will not be saved.",
+  "@annotationFileUnsupported": {
+    "description": "The annotations panel for a companion file version this build cannot read."
+  },
+  "annotationSaveFailed": "Annotations could not be saved: {error}",
+  "@annotationSaveFailed": {
+    "description": "The annotations panel after writing the companion file failed.",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "annotationRestored": "Annotations were found in {file} and restored.",
+  "@annotationRestored": {
+    "description": "The notice after recovering annotations by content fingerprint.",
+    "placeholders": {
+      "file": { "type": "String" }
+    }
+  },
+  "annotationFingerprintTitle": "Annotations belong to another version",
+  "@annotationFingerprintTitle": {
+    "description": "The fingerprint mismatch prompt's title."
+  },
+  "annotationFingerprintBody": "The annotation file next to this PDF was saved for a different version of the document. Keep its annotations, or discard them and start with none?",
+  "@annotationFingerprintBody": {
+    "description": "The fingerprint mismatch prompt's explanation."
+  },
+  "annotationKeep": "Keep annotations",
+  "@annotationKeep": {
+    "description": "The fingerprint mismatch prompt's choice to keep the annotations."
+  },
+  "annotationDiscard": "Discard",
+  "@annotationDiscard": {
+    "description": "The fingerprint mismatch prompt's choice to discard the annotations."
+  },
+  "annotationColorYellow": "Yellow",
+  "@annotationColorYellow": {
+    "description": "The name of the yellow palette colour used by the colour filter."
+  },
+  "annotationColorGreen": "Green",
+  "@annotationColorGreen": {
+    "description": "The name of the green palette colour used by the colour filter."
+  },
+  "annotationColorBlue": "Blue",
+  "@annotationColorBlue": {
+    "description": "The name of the blue palette colour used by the colour filter."
+  },
+  "annotationColorPink": "Pink",
+  "@annotationColorPink": {
+    "description": "The name of the pink palette colour used by the colour filter."
+  },
+  "annotationColorPurple": "Purple",
+  "@annotationColorPurple": {
+    "description": "The name of the purple palette colour used by the colour filter."
+  },
+  "annotationColorRed": "Red",
+  "@annotationColorRed": {
+    "description": "The name of the red palette colour used by the colour filter."
+  },
+  "annotationReasonLink": "Link annotations belong to the document navigation.",
+  "@annotationReasonLink": {
+    "description": "Why a native Link annotation cannot be imported."
+  },
+  "annotationReasonFreeText": "Free text annotations are not supported.",
+  "@annotationReasonFreeText": {
+    "description": "Why a native FreeText annotation cannot be imported."
+  },
+  "annotationReasonSquiggly": "Squiggly annotations are not supported.",
+  "@annotationReasonSquiggly": {
+    "description": "Why a native Squiggly annotation cannot be imported."
+  },
+  "annotationReasonStamp": "Stamp annotations are not supported.",
+  "@annotationReasonStamp": {
+    "description": "Why a native Stamp annotation cannot be imported."
+  },
+  "annotationReasonPolygon": "Polygon and polyline annotations are not supported.",
+  "@annotationReasonPolygon": {
+    "description": "Why native Polygon and PolyLine annotations cannot be imported."
+  },
+  "annotationReasonCaret": "Caret annotations are not supported.",
+  "@annotationReasonCaret": {
+    "description": "Why a native Caret annotation cannot be imported."
+  },
+  "annotationReasonPopup": "Popup annotations belong to their parent annotation.",
+  "@annotationReasonPopup": {
+    "description": "Why a native Popup annotation cannot be imported."
+  },
+  "annotationReasonUnknown": "The annotation subtype is unknown.",
+  "@annotationReasonUnknown": {
+    "description": "Why a native annotation of an unknown subtype cannot be imported."
+  },
+  "annotationReasonUnsupported": "{type} annotations are not supported.",
+  "@annotationReasonUnsupported": {
+    "description": "Why an annotation subtype outside the known list cannot be imported.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
   }
 }

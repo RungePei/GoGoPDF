@@ -17,6 +17,9 @@
 - [ ] Packaging and installer verification
 - [x] Recorded performance baseline
 - [x] Online updates from GitHub with startup or daily checks and a proxy setting
+- [x] Annotations: highlight, underline, strikeout, text notes, shapes, lines,
+  arrows and ink; annotations panel; per-tab undo and redo; companion-file
+  storage; import and export of native PDF annotations
 
 ## Before v1.0
 

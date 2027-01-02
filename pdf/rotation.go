@@ -19,6 +19,7 @@ func (v *Viewer) SetRotation(quarterTurns int) {
 		nav.x, nav.y = v.scrollX, v.scrollY
 	}
 	v.pointer = pointerDrag{}
+	v.cancelAnnotationGesture()
 	v.clearTiles()
 	v.clearPreviews()
 	v.setRasterDemand(nil, -1, 0, nil)

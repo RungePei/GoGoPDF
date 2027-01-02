@@ -241,6 +241,104 @@ are one-based. Enter a page number and press Enter to jump to it.
   `V` and the project's GitHub address, which opens in the browser when
   clicked. The settings button works without an open document.
 
+## Annotations
+
+The **Annotate** toolbar button turns annotation mode on and off. While it is
+on, a second bar below the toolbar centres the annotation tools, the colours
+and opacity, the undo and redo buttons and the switch that hides the
+annotation overlay; the bar is hidden together with the toolbar row.
+Annotations are drawn over the pages in GoGoPDF and saved next to the PDF; the
+PDF itself is not changed unless you export a copy.
+
+- **Creating annotations.** Choose a tool on the annotation bar and use it on
+  a page:
+  - **Highlight**, **Underline** and **Strike out** mark text: drag across the
+    text, or across several lines, and each text line gets its own part of the
+    markup.
+  - **Note** places a text note: click where the note should sit and its editor
+    opens for typing the comment.
+  - **Rectangle** and **Ellipse** draw a shape by dragging from one corner to
+    the opposite corner; **Line** and **Arrow** draw from the start point to
+    the end point; **Ink** draws freehand as you drag.
+  - **Select** is the pointer for choosing and editing existing annotations.
+    With annotation mode off, the mouse keeps selecting text and following
+    links as usual.
+- **Editing on the page.** Click an annotation to select it. Drag its body to
+  move it, drag a corner or end handle to resize it, and press `Delete` or
+  `Backspace` to remove it. Double-click a text note, or use the **Edit
+  annotation** action in the panel, to change its comment. For types other
+  than **Note**, the dialog labels this field **PDF comment** with an
+  explanation below it: the text is never drawn on the page. It is the line
+  under the type name in the sidebar card, appears in a tooltip when the
+  pointer rests on the annotation in reading mode or with **Select** (creation
+  tools and active drags suppress it), and is exported as the native PDF
+  `/Contents` comment. **Note** keeps its own note wording. Clicking a spot
+  that is not an annotation clears the selection frame and its handles and
+  saves any pending changes to the companion file at once. This also works
+  while a creation tool is still active after drawing an annotation: a plain
+  click elsewhere only clears its frame and saves, without drawing a new
+  annotation (a drag starts a new one). In the edit dialog, clicking outside
+  the dialog saves the comment like **Save**, closes the dialog and clears the
+  selection frame; `Escape` and **Cancel** close it without saving. `Escape` cancels a
+  drag in progress, then clears the selection; a further `Escape` leaves the
+  active creation tool for **Select**, and another leaves annotation mode.
+  The window takes `Escape` wherever the focus is, except in dialogs and text
+  fields.
+- **Colours and opacity.** The six swatches are yellow, green, blue, pink,
+  purple and red; the plus button next to them opens a dialog for a custom
+  `#RGB` or `#RRGGBB` colour. The controls hold the remembered default of the
+  target type — the selected annotation's type when there is one, otherwise
+  the active tool — rather than the selected annotation's own style, so a
+  chosen colour and opacity stay put while other annotations are selected. A
+  change updates the selected annotation and the remembered default together,
+  and the defaults are kept for the next launches. Highlights range from 15%
+  to 80% opacity; the other types from 20% to 100%.
+- **Undo and redo.** The annotation bar's **Undo** and **Redo** buttons, or
+  `Cmd`+`Z` / `Ctrl`+`Z`, `Cmd`+`Shift`+`Z` / `Ctrl`+`Shift`+`Z` and `Ctrl`+`Y`,
+  undo and redo the annotations of the tab the sidebar follows. Each tab has
+  its own history, consecutive changes of one slider or drag merge into one
+  step, and a focused text field keeps these keys for its own undo and redo.
+- **Annotations panel.** The **Annotations** entry on the navigation rail
+  lists the document's annotations under a heading per page. Type the words to
+  look for in the search field, or filter by type or colour. Click a row to
+  centre the annotation in the reading pane and select it; the edit and delete
+  buttons, or the row's context menu, edit or remove it. If the filters hide
+  every annotation, the panel says so; with no annotations it shows the empty
+  hint. The trash button at the right of the panel's title bar (**Delete all
+  annotations**) asks for confirmation showing how many GoGoPDF annotations
+  will be removed. **Cancel**, `Escape` or clicking outside the dialog closes
+  it without deleting; **Delete all** removes every GoGoPDF annotation of the
+  document, clears the selection, and immediately writes the change to the
+  companion file. Annotations embedded in the PDF itself are not affected, and
+  the deletion is one undo step you can revert with **Undo** during the session.
+  The button is disabled when the document has no GoGoPDF annotations. The eye
+  button on the annotation bar hides the GoGoPDF overlay from the pages and
+  shows it again.
+- **Annotations stored in the PDF.** The panel's **Annotations in the PDF**
+  section lists annotations that the PDF file already carries. Supported ones
+  (highlight, underline, strikeout, text note, rectangle, ellipse, line, ink)
+  can be imported one by one or with **Import all**; the others, such as links,
+  stamps or free text, are listed with the reason they cannot be imported.
+  Existing PDF annotations stay read-only in GoGoPDF; import one to edit it.
+- **Exporting a PDF copy.** **Export PDF copy…** asks for the destination of a
+  new PDF file with the annotations written as native PDF annotations. The
+  original PDF is left unchanged. The report that follows names the copy,
+  counts the exported annotations, lists any annotation that could not be
+  exported with its reason, and shows warnings. Highlight, underline,
+  strikeout, text note, rectangle, ellipse and ink are exported; **Line** and
+  **Arrow** are not, because PDFium cannot create a native line annotation and
+  PDF has no arrow annotation subtype, and they are listed in the report.
+- **Saving and restoring.** Annotations are saved in a companion file next to
+  the PDF, named after it with `.GoGoPDF.json` added (`example.pdf` saves in
+  `example.pdf.GoGoPDF.json`); changes are written shortly after they are made
+  and when the tab or window closes. Opening the same PDF again restores its
+  annotations. If the PDF is moved or renamed within its folder, its companion
+  file is found by the document's fingerprint and saved at the new path. If the
+  PDF's content changed, a prompt asks whether to keep the annotations saved
+  for the other version or discard them. If the companion file is damaged or
+  was written by a newer GoGoPDF, the panel says so and the file is left
+  untouched while annotations are not saved. The bundled sample is never saved.
+
 ## Updates
 
 When a newer version is out on GitHub, an upgrade button appears at the right

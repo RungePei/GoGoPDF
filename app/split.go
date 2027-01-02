@@ -117,6 +117,7 @@ func (d *demo) splitChanged(state pdf.State) {
 	d.splitStatus.Set(state)
 	d.syncToolbarEntries()
 	d.sidebarChanged(readerSplit, prev, state)
+	d.annotationsChanged(readerSplit, state)
 }
 
 // splitMessage is what the split pane says over its document: that it is

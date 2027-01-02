@@ -84,6 +84,7 @@ func (d *demo) changed(state pdf.State) {
 	d.rememberTabPlace(state)
 	d.syncToolbarEntries()
 	d.sidebarChanged(readerMain, prev, state)
+	d.annotationsChanged(readerMain, state)
 }
 
 // resetDocumentState drops what belongs to the document that was displayed:

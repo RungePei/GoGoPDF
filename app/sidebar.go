@@ -162,6 +162,7 @@ func (d *demo) setSidebarPane(pane readerPane) {
 	d.restoreSidebarCache(pane)
 	d.applyHiddenPages()
 	d.refreshSidebarPanel()
+	d.annotBump()
 }
 
 // resetSidebarDocument forgets the sidebar state of the document it followed,

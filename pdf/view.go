@@ -383,13 +383,16 @@ func (v *Viewer) buildPagePaintState(doc uint64, index int, r ui.Rect, frame *pa
 		hasSel:   hasSel,
 		selFirst: selFirst,
 		selLast:  selLast,
+		annotRev: v.annotRev,
 	}
 }
 
 func (v *Viewer) makePageNode(doc uint64, index int) *pageNode {
 	cursor := ui.NewSignal(s.CursorShape(0))
+	tipText := ui.NewSignal("")
 	label := fmt.Sprintf(cmp.Or(v.currentLabels().Page, "Page %d"), index+1)
-	var el ui.Element
+	var el, tipEl ui.Element
+	node := &pageNode{}
 	v.contentEl.Children(func() {
 		el = ui.Box().
 			Placer(placedByViewer{}).
@@ -405,13 +408,26 @@ func (v *Viewer) makePageNode(doc uint64, index int) *pageNode {
 			OnHover(func(in bool) {
 				if !in {
 					cursor.Set(0)
+					clearPageAnnotationTooltip(node)
 				}
 			}).
 			Draw(func(p *ui.Painter, r ui.Rect) {
 				v.paintPage(p, r, doc, index)
 			})
 	})
-	return &pageNode{el: el, cursor: cursor}
+	// The tooltip anchor only takes hover (flagHovers); presses still walk up
+	// to the page Box (flagClickable) and page OnPointerMove still runs through
+	// track's ancestor walk, so selection, panning and gestures are unchanged.
+	// Hidden is applied directly rather than through a signal binding so a
+	// Place made in the same pointer event unhides it before hit-testing.
+	el.Children(func() {
+		tipEl = ui.Box().
+			Tooltip(tipText).
+			TooltipFollowsPointer().
+			Hidden(true)
+	})
+	node.el, node.cursor, node.tipEl, node.tipText = el, cursor, tipEl, tipText
+	return node
 }
 
 func (v *Viewer) reconcilePageError(node *pageNode, index int, r ui.Rect, frame *pageFrame, demand pageRasterDemand) {
@@ -519,6 +535,7 @@ func (v *Viewer) paintPage(p *ui.Painter, bounds ui.Rect, doc uint64, index int)
 			v.paintSelectionHighlight(p, index, data, bounds)
 		}
 	}
+	v.paintAnnotations(p, bounds, index)
 }
 
 func (v *Viewer) paintPageBitmaps(p *ui.Painter, bounds, pageRect ui.Rect, page int, frame *pageFrame, demand pageRasterDemand) {
