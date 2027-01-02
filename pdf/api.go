@@ -9,6 +9,7 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/RungePei/GoGoPDF/internal/annot"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -100,6 +101,22 @@ type Options struct {
 	// text, and the light appearance leaves them as drawn.
 	PageTone func(theme *ui.Theme) PageTone
 	Labels   Labels
+
+	// Annotation callbacks receive annotation gestures on the UI thread while
+	// annotation mode is active. They are nil when annotations are read-only.
+	// OnAnnotationCreate is called with an annotation without an ID (the
+	// application assigns it); OnAnnotationUpdate with the moved or resized
+	// annotation; OnAnnotationDelete with the selected ID on Delete or
+	// Backspace; OnAnnotationEdit on a double click of a text note;
+	// OnAnnotationSelect when the selection changes by user input; and
+	// OnAnnotationExit when Escape is pressed with nothing left to cancel or
+	// deselect.
+	OnAnnotationCreate func(annot.Annotation)
+	OnAnnotationUpdate func(annot.Annotation)
+	OnAnnotationDelete func(id string)
+	OnAnnotationEdit   func(id string)
+	OnAnnotationSelect func(id string)
+	OnAnnotationExit   func()
 }
 
 // Labels contains optional overrides for English viewer labels.
